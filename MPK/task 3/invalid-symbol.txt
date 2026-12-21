@@ -1,0 +1,4 @@
+begin
+    value := 14;
+    @
+end

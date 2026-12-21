@@ -1,0 +1,81 @@
+<Window x:Class="CGLabInd2.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="CGLabInd2 — Корнуэльская комната"
+        Width="1180" Height="760" MinWidth="950" MinHeight="650"
+        Background="#FFF3F4F6" FontFamily="Segoe UI"
+        Loaded="Controls_Changed" Closed="Window_Closed">
+    <Grid Margin="12">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="300" />
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Margin="0,0,12,0" Background="#FF14171E"
+                BorderBrush="#FFB7BDC8" BorderThickness="1">
+            <Grid>
+                <Image x:Name="RenderImage" Stretch="Uniform" />
+                <TextBlock x:Name="StatusText" Text="Ожидание первого рендера…"
+                           HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                           Margin="8" Padding="6" Foreground="White"
+                           Background="#CC20242C" />
+            </Grid>
+        </Border>
+
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <TextBlock Text="Сцена: кубическая комната с шестью стенами"
+                           FontWeight="Bold" TextWrapping="Wrap" Margin="2,0,2,10" />
+
+                <GroupBox Header="Зеркальные стены" Padding="8" Margin="0,0,0,8">
+                    <StackPanel x:Name="WallOptions">
+                        <CheckBox Content="Левая" Checked="Controls_Changed" Unchecked="Controls_Changed" />
+                        <CheckBox Content="Правая" Checked="Controls_Changed" Unchecked="Controls_Changed" />
+                        <CheckBox Content="Пол" Checked="Controls_Changed" Unchecked="Controls_Changed" />
+                        <CheckBox Content="Потолок" Checked="Controls_Changed" Unchecked="Controls_Changed" />
+                        <CheckBox Content="Задняя" Checked="Controls_Changed" Unchecked="Controls_Changed" />
+                        <CheckBox Content="Передняя" Checked="Controls_Changed" Unchecked="Controls_Changed" />
+                    </StackPanel>
+                </GroupBox>
+
+                <GroupBox Header="Зеркальность объектов" Padding="8" Margin="0,0,0,8">
+                    <StackPanel>
+                        <CheckBox Content="Кубы" x:Name="CubeMirror" Checked="Controls_Changed" Unchecked="Controls_Changed" />
+                        <CheckBox Content="Шары" x:Name="SphereMirror" Checked="Controls_Changed" Unchecked="Controls_Changed" />
+                    </StackPanel>
+                </GroupBox>
+
+                <GroupBox Header="Прозрачность объектов" Padding="8" Margin="0,0,0,8">
+                    <StackPanel>
+                        <CheckBox Content="Кубы" x:Name="CubeGlass" Checked="Controls_Changed" Unchecked="Controls_Changed" />
+                        <CheckBox Content="Шары" x:Name="SphereGlass" Checked="Controls_Changed" Unchecked="Controls_Changed" />
+                    </StackPanel>
+                </GroupBox>
+
+                <GroupBox Header="Дополнительный точечный свет" Padding="8" Margin="0,0,0,8">
+                    <StackPanel>
+                        <CheckBox Content="Включить источник" x:Name="ExtraLightEnabled"
+                                  Checked="Controls_Changed" Unchecked="Controls_Changed" Margin="0,0,0,8" />
+                        <DockPanel Margin="0,2">
+                            <TextBlock DockPanel.Dock="Left" Text="X" Width="24" />
+                            <TextBlock DockPanel.Dock="Right" Width="40" TextAlignment="Right" Text="{Binding ElementName=LightXSlider, Path=Value, StringFormat=F1}" />
+                            <Slider x:Name="LightXSlider" ValueChanged="Controls_Changed" Minimum="-4" Maximum="4" Value="-2.2" />
+                        </DockPanel>
+                        <DockPanel Margin="0,2">
+                            <TextBlock DockPanel.Dock="Left" Text="Y" Width="24" />
+                            <TextBlock DockPanel.Dock="Right" Width="40" TextAlignment="Right" Text="{Binding ElementName=LightYSlider, Path=Value, StringFormat=F1}" />
+                            <Slider x:Name="LightYSlider" ValueChanged="Controls_Changed" Minimum="-4" Maximum="4" Value="2.4" />
+                        </DockPanel>
+                        <DockPanel Margin="0,2">
+                            <TextBlock DockPanel.Dock="Left" Text="Z" Width="24" />
+                            <TextBlock DockPanel.Dock="Right" Width="40" TextAlignment="Right" Text="{Binding ElementName=LightZSlider, Path=Value, StringFormat=F1}" />
+                            <Slider x:Name="LightZSlider" ValueChanged="Controls_Changed" Minimum="-4" Maximum="4" Value="1" />
+                        </DockPanel>
+                    </StackPanel>
+                </GroupBox>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Window>
+
+

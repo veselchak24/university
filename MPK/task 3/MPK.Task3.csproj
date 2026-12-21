@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(UseFallbackScanner)' == 'true'">
+    <Compile Remove="build\SimpleLex.cs" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseFallbackScanner)' != 'true' And Exists('build\SimpleLex.cs')">
+    <Compile Remove="src\FallbackScanner.cs" />
+  </ItemGroup>
+</Project>

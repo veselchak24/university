@@ -1,0 +1,66 @@
+# CMake build output
+build/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+CTestTestfile.cmake
+Makefile
+compile_commands.json
+
+# Compiled binaries and objects
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dll
+*.exe
+*.out
+
+# IDE and editor state
+.vscode/
+.idea/
+.vs/
+*.user
+*.suo
+
+# .NET build output
+bin/
+obj/
+
+# Temporary and operating-system files
+*.tmp
+*.bak
+*.swp
+Thumbs.db
+Desktop.ini
+
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+
+# Local credentials
+.env
+.env.*
+!.env.example
+token.txt
+/NLP/lab2/api.py
+*.pem
+*.key
+*.pfx
+
+# Generated builds, dependencies and training checkpoints
+build-*/
+vcpkg_installed/
+packages/
+outputs/
+*.pdb
+*.ilk
+*.pt
+*.safetensors

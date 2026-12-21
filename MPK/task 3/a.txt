@@ -1,0 +1,7 @@
+begin
+    count := 12;
+    ratio := 3.14; // real number in a line comment
+    text := 'hello lexer';
+    { comment contains hiddenId and second_name
+      and another number 456 }
+    cycle count end

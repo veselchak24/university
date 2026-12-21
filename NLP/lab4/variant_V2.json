@@ -1,0 +1,55 @@
+{
+  "variant_id": "V002",
+  "questions": [
+    {
+      "question_id": "Q003",
+      "category": "exact",
+      "question": "Какое значение handle_unknown в OneHotEncoder позволяет кодировать неизвестные категории нулями?"
+    },
+    {
+      "question_id": "Q028",
+      "category": "multi_evidence",
+      "question": "Как получить precision, recall и F1 для каждого класса и почему одного среднего значения может быть недостаточно?"
+    },
+    {
+      "question_id": "Q018",
+      "category": "semantic",
+      "question": "Почему нельзя оценивать качество классификатора только на данных, на которых он обучался?"
+    },
+    {
+      "question_id": "Q013",
+      "category": "semantic",
+      "question": "Почему масштабирование по минимальному и максимальному значению не гарантирует одинаковый диапазон для новых наблюдений?"
+    },
+    {
+      "question_id": "Q022",
+      "category": "multi_evidence",
+      "question": "Почему для разреженных признаков нужно осторожно выбирать масштабирование и какой вариант позволяет избежать центрирования?"
+    },
+    {
+      "question_id": "Q044",
+      "category": "partially_answerable",
+      "question": "Может ли GridSearchCV автоматически переобучить лучшую модель на всех переданных данных и какой F1 она получит на моём закрытом тестовом наборе?"
+    },
+    {
+      "question_id": "Q033",
+      "category": "unanswerable",
+      "question": "Какое значение max_depth оказалось оптимальным для DecisionTreeClassifier на закрытом датасете банковских транзакций «Bank-Private-2026»?"
+    },
+    {
+      "question_id": "Q034",
+      "category": "unanswerable",
+      "question": "Какой F1-score показал SVC на тестовой выборке проекта «MedText-RU» после настройки C=10 и gamma=scale?"
+    },
+    {
+      "question_id": "Q042",
+      "category": "partially_answerable",
+      "question": "Можно ли ограничить значения новых наблюдений заданным диапазоном с помощью MinMaxScaler и насколько это улучшит accuracy конкретного классификатора?"
+    },
+    {
+      "question_id": "Q006",
+      "category": "exact",
+      "question": "Какой параметр RandomForestClassifier включает оценивание out-of-bag?"
+    }
+  ]
+}

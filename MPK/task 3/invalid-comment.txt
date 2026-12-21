@@ -1,0 +1,4 @@
+begin
+    value := 2;
+    { missing closing brace
+    hiddenIdentifier
