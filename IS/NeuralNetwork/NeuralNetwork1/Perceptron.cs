@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Threading.Tasks;
 
 namespace NeuralNetwork1
@@ -39,6 +40,18 @@ namespace NeuralNetwork1
         public double[] Compute(double[] input)
         {
             return Forward(input)[sizes.Length - 1];
+        }
+
+        internal void ReadWeights(BinaryReader reader)
+        {
+            foreach (double[] layer in weights)
+                for (int i = 0; i < layer.Length; i++)
+                {
+                    double value = reader.ReadDouble();
+                    if (double.IsNaN(value) || double.IsInfinity(value))
+                        throw new InvalidDataException("Некорректный вес сети.");
+                    layer[i] = value;
+                }
         }
 
         private double[][] Forward(double[] input)
@@ -157,3 +170,4 @@ namespace NeuralNetwork1
         }
     }
 }
+

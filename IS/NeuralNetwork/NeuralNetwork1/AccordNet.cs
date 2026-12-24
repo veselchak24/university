@@ -99,3 +99,4 @@ namespace NeuralNetwork1
         }
     }
 }
+

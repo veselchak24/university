@@ -30,22 +30,56 @@ namespace NeuralNetwork1
         public NeuralNetworksStand(Dictionary<string, Func<int[], BaseNetwork>> networksFabric)
         {
             InitializeComponent();
+            Text = "Распознавание фигур и функций";
             classCounter.Value = 4;
             netStructureBox.Text = "400;64;32;4";
-            Button cameraButton = new Button
+// Настройки основного окна
+FormBorderStyle = FormBorderStyle.Sizable;
+MaximizeBox = true;
+WindowState = FormWindowState.Maximized;
+AutoScroll = true;
+
+// Панель для кнопки камеры
+var cameraPanel = new FlowLayoutPanel
+{
+    Dock = DockStyle.Bottom,
+    Height = 55,
+    Padding = new Padding(5)
+};
+
+var cameraButton = new Button
+{
+    Text = "Рукописные цифры (Ctrl+D)",
+    Size = new Size(230, 42)
+};
+
+cameraButton.Click += (sender, args) =>
+{
+    using (var form = new CameraStand())
+        form.ShowDialog(this);
+};
+
+cameraPanel.Controls.Add(cameraButton);
+Controls.Add(cameraPanel);
+cameraPanel.BringToFront();
+            KeyPreview = true;
+            KeyDown += (sender, args) =>
             {
-                Text = "Рукописные цифры",
-                Location = new System.Drawing.Point(970, 738),
-                Size = new System.Drawing.Size(230, 46)
+                if (args.Control && args.KeyCode == Keys.D)
+                {
+                    cameraButton.PerformClick();
+                    args.SuppressKeyPress = true;
+                }
             };
-            cameraButton.Click += (sender, args) => { using (CameraStand form = new CameraStand()) form.ShowDialog(this); };
-            Controls.Add(cameraButton);
+            new ToolTip().SetToolTip(cameraButton, "Открыть камеру (Ctrl+D)");
             this.networksFabric = networksFabric;
             netTypeBox.Items.AddRange(this.networksFabric.Keys.Select(s => (object) s).ToArray());
             netTypeBox.SelectedIndex = 0;
             generator.FigureCount = (int) classCounter.Value;
             button3_Click(this, null);
-            pictureBox1.Image = Properties.Resources.Title;
+            using (var stream = typeof(NeuralNetworksStand).Assembly.GetManifestResourceStream("TitleImage"))
+            using (var image = Image.FromStream(stream))
+                pictureBox1.Image = new Bitmap(image);
         }
 
         public void UpdateLearningInfo(double progress, double error, TimeSpan elapsedTime)
@@ -68,11 +102,23 @@ namespace NeuralNetwork1
         {
             label1.ForeColor = figure.Correct() ? Color.Green : Color.Red;
 
-            label1.Text = "Распознано : " + figure.recognizedClass;
+            label1.Text = "Распознано: " + FigureName(figure.recognizedClass);
 
             label8.Text = string.Join("\n", figure.Output.Select(d => d.ToString(CultureInfo.InvariantCulture)));
             pictureBox1.Image = generator.GenBitmap();
             pictureBox1.Invalidate();
+        }
+
+        private static string FigureName(FigureType type)
+        {
+            switch (type)
+            {
+                case FigureType.Triangle: return "треугольник";
+                case FigureType.Rectangle: return "прямоугольник";
+                case FigureType.Circle: return "окружность";
+                case FigureType.Sinusiod: return "синусоида";
+                default: return "неизвестно";
+            }
         }
 
         private void pictureBox1_MouseClick(object sender, MouseEventArgs e)
@@ -221,3 +267,4 @@ namespace NeuralNetwork1
         }
     }
 }
+

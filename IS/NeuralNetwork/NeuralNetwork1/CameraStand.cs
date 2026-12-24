@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Linq;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 using AForge.Video;
 using AForge.Video.DirectShow;
@@ -13,22 +12,18 @@ namespace NeuralNetwork1
     public sealed class CameraStand : Form
     {
         private readonly ComboBox devices = new ComboBox();
-        private readonly NumericUpDown digit = new NumericUpDown();
-        private readonly NumericUpDown threshold = new NumericUpDown();
-        private readonly NumericUpDown epochs = new NumericUpDown();
         private readonly PictureBox preview = new PictureBox();
         private readonly Label status = new Label();
-        private readonly FlowLayoutPanel controls = new FlowLayoutPanel();
         private readonly Timer timer = new Timer();
+        private readonly Button cameraButton = new Button { Text = "Камера", AutoSize = true };
+        private readonly PictureBox processed = new PictureBox();
+        private readonly Queue<int> recent = new Queue<int>();
         private readonly object frameLock = new object();
         private Bitmap latest;
         private VideoCaptureDevice camera;
         private FilterInfoCollection cameras;
         private DigitClassifier model;
-        private int modelThreshold;
-        private bool training;
-        private readonly string folder = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "University", "DigitSamples");
+        private DateTime lastRecognition = DateTime.MinValue;
 
         public CameraStand()
         {
@@ -37,65 +32,60 @@ namespace NeuralNetwork1
             preview.Dock = DockStyle.Fill;
             preview.SizeMode = PictureBoxSizeMode.Zoom;
             preview.BackColor = Color.DimGray;
-            controls.Dock = DockStyle.Top;
-            controls.Height = 105;
-            controls.AutoScroll = true;
-            controls.WrapContents = true;
-            devices.Width = 210;
+            preview.Paint += DrawRegion;
+            var side = new Panel { Dock = DockStyle.Right, Width = 165 };
+            side.Controls.Add(new Label { Text = "Вход сети", Dock = DockStyle.Top, Height = 25 });
+            processed.Dock = DockStyle.Bottom;
+            processed.Height = 160;
+            processed.SizeMode = PictureBoxSizeMode.Zoom;
+            processed.BackColor = Color.White;
+            side.Controls.Add(processed);
+            var controls = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 50 };
+            devices.Width = 250;
             devices.DropDownStyle = ComboBoxStyle.DropDownList;
             controls.Controls.Add(devices);
-            AddButton("Камера", ToggleCamera);
-            AddLabel("Цифра");
-            digit.Maximum = 9;
-            digit.Width = 48;
-            controls.Controls.Add(digit);
-            AddButton("Сохранить кадр", SaveFrame);
-            AddLabel("Порог");
-            threshold.Minimum = 40;
-            threshold.Maximum = 240;
-            threshold.Value = 160;
-            threshold.Width = 60;
-            controls.Controls.Add(threshold);
-            AddLabel("Эпохи");
-            epochs.Minimum = 1;
-            epochs.Maximum = 500;
-            epochs.Value = 200;
-            epochs.Width = 60;
-            controls.Controls.Add(epochs);
-            AddButton("Обучить и проверить", TrainModels);
-            AddButton("Распознать кадр", Recognize);
-            AddButton("Папка образцов", OpenFolder);
+            cameraButton.Click += ToggleCamera;
+            controls.Controls.Add(cameraButton);
+            var recognizeButton = new Button { Text = "Распознать сейчас", AutoSize = true };
+            recognizeButton.Click += (s, e) => Recognize(false);
+            controls.Controls.Add(recognizeButton);
+            var automatic = new CheckBox { Text = "Автораспознавание", Checked = true, AutoSize = true };
+            controls.Controls.Add(automatic);
             status.Dock = DockStyle.Bottom;
             status.Height = 65;
-            status.Text = "Выберите камеру. Сохраните несколько независимых кадров каждой цифры.";
+            status.Text = "Запустите камеру. Поместите одну тёмную цифру на белой бумаге в зелёную рамку.";
             Controls.Add(preview);
+            Controls.Add(side);
             Controls.Add(status);
             Controls.Add(controls);
+            try
+            {
+                string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Models", "digits.nn");
+                model = DigitClassifier.Load(path);
+            }
+            catch (Exception ex) { status.Text = "Не удалось загрузить модель: " + ex.Message; }
             try
             {
                 cameras = new FilterInfoCollection(FilterCategory.VideoInputDevice);
                 foreach (FilterInfo device in cameras) devices.Items.Add(device.Name);
                 if (devices.Items.Count > 0) devices.SelectedIndex = 0;
-                else status.Text = "Камеры не найдены.";
+                else status.Text += Environment.NewLine + "Камеры не найдены.";
             }
-            catch (Exception ex) { status.Text = "Ошибка поиска камер: " + ex.Message; }
+            catch (Exception ex) { status.Text += Environment.NewLine + "Ошибка камеры: " + ex.Message; }
             timer.Interval = 100;
-            timer.Tick += (s, e) => UpdatePreview();
+            timer.Tick += (s, e) =>
+            {
+                UpdatePreview();
+                if (automatic.Checked && camera != null && model != null &&
+                    DateTime.UtcNow - lastRecognition >= TimeSpan.FromMilliseconds(700))
+                {
+                    lastRecognition = DateTime.UtcNow;
+                    Recognize();
+                }
+            };
             timer.Start();
-            FormClosing += (s, e) => { if (training) e.Cancel = true; };
+            Shown += (s, e) => { if (devices.SelectedIndex >= 0) ToggleCamera(this, EventArgs.Empty); };
             FormClosed += (s, e) => { timer.Stop(); timer.Dispose(); CloseCamera(); };
-        }
-
-        private void AddButton(string title, EventHandler action)
-        {
-            Button button = new Button { Text = title, AutoSize = true };
-            button.Click += action;
-            controls.Controls.Add(button);
-        }
-
-        private void AddLabel(string title)
-        {
-            controls.Controls.Add(new Label { Text = title, AutoSize = true, Padding = new Padding(3, 7, 0, 0) });
         }
 
         private void ToggleCamera(object sender, EventArgs e)
@@ -107,7 +97,9 @@ namespace NeuralNetwork1
                 camera = new VideoCaptureDevice(cameras[devices.SelectedIndex].MonikerString);
                 camera.NewFrame += ReceiveFrame;
                 camera.Start();
-                status.Text = "Камера запущена. Поместите одну тёмную цифру на светлом фоне.";
+                cameraButton.Text = "Остановить";
+                status.Text = model == null ? "Модель не загружена. Проверьте папку Models." :
+                    "Поместите одну цифру целиком в зелёную рамку.";
             }
             catch (Exception ex) { CloseCamera(); status.Text = "Ошибка камеры: " + ex.Message; }
         }
@@ -135,6 +127,53 @@ namespace NeuralNetwork1
             if (old != null) old.Dispose();
         }
 
+        private void DrawRegion(object sender, PaintEventArgs e)
+        {
+            if (preview.Image == null) return;
+            Size size = preview.Image.Size;
+            float scale = Math.Min((float)preview.ClientSize.Width / size.Width,
+                                   (float)preview.ClientSize.Height / size.Height);
+            float dx = (preview.ClientSize.Width - size.Width * scale) / 2;
+            float dy = (preview.ClientSize.Height - size.Height * scale) / 2;
+            Rectangle r = CameraDigitImage.Region(size);
+            using (var pen = new Pen(Color.LimeGreen, 2))
+                e.Graphics.DrawRectangle(pen, dx + r.X * scale, dy + r.Y * scale,
+                    r.Width * scale, r.Height * scale);
+        }
+
+        private void Recognize(bool waitForStability = true)
+        {
+            if (model == null) { status.Text = "Модель не загружена. Проверьте папку Models."; return; }
+            using (Bitmap frame = CopyFrame())
+            {
+                if (frame == null) { status.Text = "Сначала запустите камеру."; return; }
+                try
+                {
+                    using (Bitmap digit = CameraDigitImage.Prepare(frame))
+                    {
+                        Image old = processed.Image;
+                        processed.Image = new Bitmap(digit);
+                        if (old != null) old.Dispose();
+                        double[][] outputs = model.Predict(DigitFeatures.Extract(digit, 160));
+                        int own = DigitClassifier.ClassOf(outputs[0]), accord = DigitClassifier.ClassOf(outputs[1]);
+                        recent.Enqueue(own == accord ? own : -1);
+                        while (recent.Count > 3) recent.Dequeue();
+                        bool stable = own == accord && (!waitForStability ||
+                            (recent.Count == 3 && recent.All(n => n == own)));
+                        string result = stable ? "Результат: " + own : "Уточняется";
+                        status.Text = string.Format("{0}    |    Своя сеть: {1} ({2:F3})    Accord: {3} ({4:F3})",
+                            result, own, outputs[0][own], accord, outputs[1][accord]);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    recent.Clear();
+                    if (processed.Image != null) { processed.Image.Dispose(); processed.Image = null; }
+                    status.Text = ex.Message;
+                }
+            }
+        }
+
         private void CloseCamera()
         {
             if (camera != null)
@@ -145,109 +184,9 @@ namespace NeuralNetwork1
             }
             lock (frameLock) { if (latest != null) latest.Dispose(); latest = null; }
             if (preview.Image != null) { preview.Image.Dispose(); preview.Image = null; }
-        }
-
-        private void SaveFrame(object sender, EventArgs e)
-        {
-            using (Bitmap frame = CopyFrame())
-            {
-                if (frame == null) { status.Text = "Сначала запустите камеру."; return; }
-                try
-                {
-                    DigitFeatures.Extract(frame, (int)threshold.Value);
-                    string dir = Path.Combine(folder, digit.Value.ToString());
-                    Directory.CreateDirectory(dir);
-                    string name = DateTime.UtcNow.ToString("yyyyMMddHHmmssfffffff") + "_" + Guid.NewGuid().ToString("N") + ".png";
-                    frame.Save(Path.Combine(dir, name), System.Drawing.Imaging.ImageFormat.Png);
-                    model = null;
-                    status.Text = "Сохранён образ цифры " + digit.Value + ". Всего в классе: " + Directory.GetFiles(dir, "*.png").Length;
-                }
-                catch (Exception ex) { status.Text = "Ошибка сохранения: " + ex.Message; }
-            }
-        }
-
-        private async void TrainModels(object sender, EventArgs e)
-        {
-            int cut = (int)threshold.Value, count = (int)epochs.Value;
-            training = true;
-            controls.Enabled = false;
-            try
-            {
-                var result = await Task.Run(() =>
-                {
-                    var trainX = new List<double[]>();
-                    var trainY = new List<int>();
-                    var testX = new List<double[]>();
-                    var testY = new List<int>();
-                    for (int label = 0; label < 10; label++)
-                    {
-                        string dir = Path.Combine(folder, label.ToString());
-                        string[] files = Directory.Exists(dir) ? Directory.GetFiles(dir, "*.png").OrderBy(f => f).ToArray() : new string[0];
-                        if (files.Length < 2) throw new InvalidOperationException("Для каждой цифры нужны хотя бы два кадра. Проверьте " + label);
-                        for (int i = 0; i < files.Length; i++)
-                            using (Bitmap image = new Bitmap(files[i]))
-                            {
-                                if (i % 5 == 0) { testX.Add(DigitFeatures.Extract(image, cut)); testY.Add(label); }
-                                else
-                                    foreach (double angle in new[] { 0.0, -6.0, 6.0 })
-                                    {
-                                        trainX.Add(DigitFeatures.Extract(image, cut, angle));
-                                        trainY.Add(label);
-                                    }
-                            }
-                    }
-                    DigitClassifier trained = new DigitClassifier();
-                    trained.Train(trainX.ToArray(), trainY.ToArray(), count, epoch =>
-                    {
-                        if (epoch % 5 == 0 || epoch == count)
-                            BeginInvoke(new Action(() => status.Text = "Обучение, эпоха " + epoch + " из " + count));
-                    });
-                    int own = 0, library = 0;
-                    for (int i = 0; i < testX.Count; i++)
-                    {
-                        double[][] predictions = trained.Predict(testX[i]);
-                        if (DigitClassifier.ClassOf(predictions[0]) == testY[i]) own++;
-                        if (DigitClassifier.ClassOf(predictions[1]) == testY[i]) library++;
-                    }
-                    return Tuple.Create(trained, own, library, testX.Count, trainX.Count);
-                });
-                model = result.Item1;
-                modelThreshold = cut;
-                status.Text = string.Format("Обучение завершено. Обучающих примеров с поворотами {0}. Тест {1}. Своя сеть {2:P1}, Accord {3:P1}.",
-                    result.Item5, result.Item4, (double)result.Item2 / result.Item4, (double)result.Item3 / result.Item4);
-            }
-            catch (Exception ex) { status.Text = "Ошибка обучения: " + ex.Message; }
-            finally { training = false; controls.Enabled = true; }
-        }
-
-        private void Recognize(object sender, EventArgs e)
-        {
-            using (Bitmap frame = CopyFrame())
-            {
-                if (frame == null || model == null) { status.Text = "Нужны кадр и обученные сети."; return; }
-                try
-                {
-                    double[][] outputs = model.Predict(DigitFeatures.Extract(frame, modelThreshold));
-                    status.Text = "Своя сеть: " + Describe(outputs[0]) + Environment.NewLine + "Accord: " + Describe(outputs[1]);
-                }
-                catch (Exception ex) { status.Text = "Ошибка распознавания: " + ex.Message; }
-            }
-        }
-
-        private static string Describe(double[] output)
-        {
-            return string.Join(", ", Enumerable.Range(0, output.Length).OrderByDescending(i => output[i])
-                .Take(3).Select(i => i + " (" + output[i].ToString("F3") + ")"));
-        }
-
-        private void OpenFolder(object sender, EventArgs e)
-        {
-            try
-            {
-                Directory.CreateDirectory(folder);
-                System.Diagnostics.Process.Start("explorer.exe", "\"" + folder + "\"");
-            }
-            catch (Exception ex) { status.Text = ex.Message; }
+            if (processed.Image != null) { processed.Image.Dispose(); processed.Image = null; }
+            recent.Clear();
+            cameraButton.Text = "Камера";
         }
     }
 }

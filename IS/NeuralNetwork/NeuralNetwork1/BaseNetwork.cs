@@ -23,3 +23,4 @@ namespace NeuralNetwork1
         }
     }
 }
+

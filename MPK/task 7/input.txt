@@ -1,0 +1,13 @@
+begin
+    var a,b;
+    a := 2 + 3 * 4;
+    b := a + 1;
+    cycle 3
+        begin
+            a := a - 1;
+            if a then
+                cycle 2
+                    write(a)
+        end;
+    write(b)
+end

@@ -8,7 +8,7 @@ namespace NeuralNetwork1
     public static class DigitFeatures
     {
         private const int Size = 200;
-        public const int Count = Size * 4;
+        public const int Count = Size * 4 + 64 + 256;
 
         public static double[] Extract(Bitmap image, int threshold, double angle = 0)
         {
@@ -50,9 +50,40 @@ namespace NeuralNetwork1
                     if (x > 0 && mask[x, y] != mask[x - 1, y]) features[2 * Size + y] += 1.0 / 20;
                     if (y > 0 && mask[x, y] != mask[x, y - 1]) features[3 * Size + x] += 1.0 / 20;
                 }
-            for (int i = 2 * Size; i < Count; i++) features[i] = Math.Min(1, features[i]);
+            for (int i = 2 * Size; i < 4 * Size; i++) features[i] = Math.Min(1, features[i]);
+            // Local ink density and four-bin gradient histograms in 25x25 cells.
+            for (int y = 0; y < Size; y++)
+                for (int x = 0; x < Size; x++)
+                    if (mask[x, y]) features[800 + (y / 25) * 8 + x / 25] += 1.0 / 625;
+            // Average 5x5 areas before measuring stroke direction. This reduces
+            // sensitivity to pixel stair-steps and camera antialiasing.
+            int[,] coarse = new int[40, 40];
+            for (int y = 0; y < Size; y++)
+                for (int x = 0; x < Size; x++)
+                    if (mask[x, y]) coarse[x/5, y/5]++;
+            for (int y = 1; y < 39; y++)
+                for (int x = 1; x < 39; x++)
+                {
+                    int gx = coarse[x+1,y-1] + 2*coarse[x+1,y] + coarse[x+1,y+1]
+                              - coarse[x-1,y-1] - 2*coarse[x-1,y] - coarse[x-1,y+1];
+                    int gy = coarse[x-1,y+1] + 2*coarse[x,y+1] + coarse[x+1,y+1]
+                              - coarse[x-1,y-1] - 2*coarse[x,y-1] - coarse[x+1,y-1];
+                    int ax = Math.Abs(gx), ay = Math.Abs(gy);
+                    if (ax + ay == 0) continue;
+                    int bin = ax > 2*ay ? 0 : ay > 2*ax ? 2 : gx*gy > 0 ? 1 : 3;
+                    features[864 + ((y / 5) * 8 + x / 5) * 4 + bin] += ax + ay;
+                }
+            for (int cell = 0; cell < 64; cell++)
+            {
+                int start = 864 + cell * 4;
+                double norm = 1e-6;
+                for (int k = 0; k < 4; k++) norm += features[start+k] * features[start+k];
+                norm = Math.Sqrt(norm);
+                for (int k = 0; k < 4; k++) features[start+k] /= norm;
+            }
             return features;
         }
+
 
         private static bool[,] ReadMask(Bitmap image, int threshold)
         {
@@ -82,3 +113,4 @@ namespace NeuralNetwork1
         }
     }
 }
+

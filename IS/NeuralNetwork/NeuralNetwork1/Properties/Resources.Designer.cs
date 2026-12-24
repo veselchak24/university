@@ -45,3 +45,4 @@ namespace NeuralNetwork1.Properties {
         }
     }
 }
+
