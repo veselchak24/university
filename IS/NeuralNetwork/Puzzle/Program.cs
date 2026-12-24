@@ -3,7 +3,6 @@ using PuzzleExperiment;
 
 if (args.Contains("--self-test"))
 {
-    // Проверяем обучение простой классификации и совпадение параллельного шага.
     double[][] x = { new[] { 0.0, 0.0 }, new[] { 0.0, 1.0 }, new[] { 1.0, 0.0 }, new[] { 1.0, 1.0 } };
     int[] y = { 0, 1, 1, 0 };
     Perceptron serial = new(new[] { 2, 8, 2 }), parallel = new(new[] { 2, 8, 2 });
@@ -24,13 +23,13 @@ if (args.Length == 0)
     return;
 }
 
-using OracleClient oracle = new(args[0]); // Эталон работает до завершения эксперимента.
+using OracleClient oracle = new(args[0]);
 if (oracle.Solve(Board.Goal).Distance != 0) throw new Exception("Ошибка проверки цели.");
-Experiment experiment = new(oracle); // Создаём эксперимент с общим процессом A*.
-int positionIndex = Array.IndexOf(args, "--position"); // Ищем режим рекомендации.
+Experiment experiment = new(oracle);
+int positionIndex = Array.IndexOf(args, "--position");
 if (positionIndex >= 0)
 {
     if (positionIndex + 1 >= args.Length) throw new ArgumentException("После --position нужна позиция.");
-    experiment.Recommend(args[positionIndex + 1].ToUpperInvariant()); // Проверяем указанную позицию.
+    experiment.Recommend(args[positionIndex + 1].ToUpperInvariant());
 }
-else experiment.Run(args.Contains("--full")); // Запускаем сравнение конфигураций.
+else experiment.Run(args.Contains("--full"));

@@ -8,39 +8,24 @@ namespace NeuralNetwork1
 {
     class AccordNet : BaseNetwork
     {
-        /// <summary>
-        /// Реализация нейронной сети из Accord.NET
-        /// </summary>
         private ActivationNetwork network;
 
-        //  Секундомер спортивный, завода «Агат», измеряет время пробегания стометровки, ну и время затраченное на обучение тоже умеет
         public Stopwatch stopWatch = new Stopwatch();
 
-        /// <summary>
-        /// Конструктор сети с указанием структуры (количество слоёв и нейронов в них)
-        /// </summary>
-        /// <param name="structure">Массив с указанием нейронов на каждом слое (включая сенсорный)</param>
         public AccordNet(int[] structure)
         {
-            // Создаём сеть - вроде того
             network = new ActivationNetwork(new SigmoidFunction(2.0), structure[0], structure.Skip(1).ToArray());
 
-            //  Встряска "мозгов" сети - рандомизируем веса связей
             new NguyenWidrow(network).Randomize();
         }
 
 
-        /// <summary>
-        /// Обучение сети одному образу
-        /// </summary>
-        /// <param name="sample"></param>
-        /// <returns>Количество итераций для достижения заданного уровня ошибки</returns>
         public override int Train(Sample sample, double acceptableError, bool parallel)
         {
             var teacher = MakeTeacher(parallel);
 
             int iters = 1;
-            double[] target = Target(sample, sample.Output.Length); // Predict может изменить Output.
+            double[] target = Target(sample, sample.Output.Length);
             while (iters < 10000 && teacher.Run(sample.input, target) > acceptableError)
             {
                 ++iters;
@@ -49,7 +34,6 @@ namespace NeuralNetwork1
             return iters;
         }
 
-        //  Создаём "обучателя" - либо параллельного, либо последовательного  
         private ISupervisedLearning MakeTeacher(bool parallel)
         {
             if (parallel)
@@ -60,21 +44,17 @@ namespace NeuralNetwork1
         public override double TrainOnDataSet(SamplesSet samplesSet, int epochsCount, double acceptableError,
             bool parallel)
         {
-            //  Сначала надо сконструировать массивы входов и выходов
             double[][] inputs = new double[samplesSet.Count][];
             double[][] outputs = new double[samplesSet.Count][];
 
-            //  Теперь массивы из samplesSet группируем в inputs и outputs
             for (int i = 0; i < samplesSet.Count; ++i)
             {
                 inputs[i] = samplesSet[i].input;
                 outputs[i] = Target(samplesSet[i], samplesSet[i].Output.Length);
             }
 
-            //  Текущий счётчик эпох
             int epoch_to_run = 0;
 
-            //  Создаём "обучателя" - либо параллельного, либо последовательного  
             var teacher = MakeTeacher(parallel);
 
             double error = double.PositiveInfinity;
@@ -111,7 +91,6 @@ namespace NeuralNetwork1
             return network.Compute(input);
         }
 
-        // Восстанавливает целевой вектор из метки независимо от последнего предсказания.
         private static double[] Target(Sample sample, int count)
         {
             double[] target = new double[count];

@@ -1,30 +1,26 @@
 namespace ProductionModel;
 
-// Факт описывает наблюдение или выводимое утверждение.
 internal sealed record Fact(
-    string Id,             // Ссылка на факт в правилах.
-    string Text,           // Описание для пользователя.
-    bool IsObservation,    // Разрешено ли вводить факт вручную.
-    double Confidence);    // Коэффициент по умолчанию.
+    string Id,
+    string Text,
+    bool IsObservation,
+    double Confidence);
 
-// Правило связывает все посылки с одним заключением.
 internal sealed record Rule(
-    string Id,             // Идентификатор для объяснения вывода.
-    string[] Premises,      // ID обязательных посылок.
-    string Conclusion,      // ID получаемого факта.
-    double Confidence,      // Вес правила.
-    string Explanation);   // Пояснение предметной связи.
+    string Id,
+    string[] Premises,
+    string Conclusion,
+    double Confidence,
+    string Explanation);
 
-// Шаг хранит значения на момент срабатывания, чтобы объяснение не менялось позднее.
 internal sealed record InferenceStep(
-    Rule Rule,                      // Применённое правило.
-    int Depth,                      // Число слоёв от наблюдений.
-    double[] PremiseConfidences,     // Значения посылок при срабатывании.
-    double Support,                 // Вклад текущего правила.
-    double CombinedConfidence);     // Уверенность после добавления вклада.
+    Rule Rule,
+    int Depth,
+    double[] PremiseConfidences,
+    double Support,
+    double CombinedConfidence);
 
-// Результат содержит рабочую память и сведения для объяснения.
 internal sealed record InferenceResult(
-    Dictionary<string, double> Confidence,         // Известные факты и их значения.
-    Dictionary<string, InferenceStep> FirstProof,   // Первое доказательство факта.
-    List<InferenceStep> Steps);                     // Шаги в порядке применения.
+    Dictionary<string, double> Confidence,
+    Dictionary<string, InferenceStep> FirstProof,
+    List<InferenceStep> Steps);

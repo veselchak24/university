@@ -2,15 +2,8 @@
 {
     partial class NeuralNetworksStand
     {
-        /// <summary>
-        /// Обязательная переменная конструктора.
-        /// </summary>
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Освободить все используемые ресурсы.
-        /// </summary>
-        /// <param name="disposing">истинно, если управляемый ресурс должен быть удален; иначе ложно.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -22,10 +15,6 @@
 
         #region Код, автоматически созданный конструктором форм Windows
 
-        /// <summary>
-        /// Требуемый метод для поддержки конструктора — не изменяйте 
-        /// содержимое этого метода с помощью редактора кода.
-        /// </summary>
         private void InitializeComponent()
         {
             System.Windows.Forms.Label label2;
@@ -70,9 +59,6 @@
             ((System.ComponentModel.ISupportInitialize)(this.TrainingSizeCounter)).BeginInit();
             this.statusStrip1.SuspendLayout();
             this.SuspendLayout();
-            // 
-            // label2
-            // 
             label2.AutoSize = true;
             label2.Location = new System.Drawing.Point(116, 72);
             label2.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
@@ -80,9 +66,6 @@
             label2.Size = new System.Drawing.Size(126, 20);
             label2.TabIndex = 2;
             label2.Text = "Структура сети";
-            // 
-            // label4
-            // 
             label4.AutoSize = true;
             label4.Location = new System.Drawing.Point(12, 112);
             label4.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
@@ -90,9 +73,6 @@
             label4.Size = new System.Drawing.Size(223, 20);
             label4.TabIndex = 5;
             label4.Text = "Размер обучающей выборки";
-            // 
-            // label5
-            // 
             label5.AutoSize = true;
             label5.Location = new System.Drawing.Point(104, 154);
             label5.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
@@ -100,9 +80,6 @@
             label5.Size = new System.Drawing.Size(138, 20);
             label5.TabIndex = 7;
             label5.Text = "Количество эпох";
-            // 
-            // label6
-            // 
             label6.AutoSize = true;
             label6.Location = new System.Drawing.Point(34, 298);
             label6.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
@@ -110,9 +87,6 @@
             label6.Size = new System.Drawing.Size(80, 20);
             label6.TabIndex = 9;
             label6.Text = "Точность";
-            // 
-            // label7
-            // 
             label7.AutoSize = true;
             label7.Location = new System.Drawing.Point(818, 526);
             label7.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
@@ -120,9 +94,6 @@
             label7.Size = new System.Drawing.Size(60, 20);
             label7.TabIndex = 14;
             label7.Text = "Status:";
-            // 
-            // pictureBox1
-            // 
             this.pictureBox1.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
             this.pictureBox1.Location = new System.Drawing.Point(14, 15);
             this.pictureBox1.Name = "pictureBox1";
@@ -131,9 +102,6 @@
             this.pictureBox1.TabIndex = 1;
             this.pictureBox1.TabStop = false;
             this.pictureBox1.MouseClick += new System.Windows.Forms.MouseEventHandler(this.pictureBox1_MouseClick);
-            // 
-            // label1
-            // 
             this.label1.AutoSize = true;
             this.label1.Location = new System.Drawing.Point(771, 15);
             this.label1.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
@@ -141,9 +109,6 @@
             this.label1.Size = new System.Drawing.Size(343, 20);
             this.label1.TabIndex = 2;
             this.label1.Text = "Выберите сеть, обучите или протестируйте";
-            // 
-            // groupBox1
-            // 
             this.groupBox1.Controls.Add(this.label11);
             this.groupBox1.Controls.Add(this.netTypeBox);
             this.groupBox1.Controls.Add(this.parallelCheckBox);
@@ -168,9 +133,6 @@
             this.groupBox1.TabIndex = 3;
             this.groupBox1.TabStop = false;
             this.groupBox1.Text = "Параметры сети";
-            // 
-            // label11
-            // 
             this.label11.AutoSize = true;
             this.label11.Location = new System.Drawing.Point(194, 34);
             this.label11.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
@@ -178,9 +140,6 @@
             this.label11.Size = new System.Drawing.Size(47, 20);
             this.label11.TabIndex = 21;
             this.label11.Text = "Сеть";
-            // 
-            // netTypeBox
-            // 
             this.netTypeBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.netTypeBox.FormattingEnabled = true;
             this.netTypeBox.Location = new System.Drawing.Point(249, 29);
@@ -188,9 +147,6 @@
             this.netTypeBox.Name = "netTypeBox";
             this.netTypeBox.Size = new System.Drawing.Size(180, 28);
             this.netTypeBox.TabIndex = 20;
-            // 
-            // parallelCheckBox
-            // 
             this.parallelCheckBox.AutoSize = true;
             this.parallelCheckBox.Checked = true;
             this.parallelCheckBox.CheckState = System.Windows.Forms.CheckState.Checked;
@@ -201,18 +157,12 @@
             this.parallelCheckBox.TabIndex = 19;
             this.parallelCheckBox.Text = "Параллельный расчёт";
             this.parallelCheckBox.UseVisualStyleBackColor = true;
-            // 
-            // netStructureBox
-            // 
             this.netStructureBox.Location = new System.Drawing.Point(250, 68);
             this.netStructureBox.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.netStructureBox.Name = "netStructureBox";
             this.netStructureBox.Size = new System.Drawing.Size(178, 26);
             this.netStructureBox.TabIndex = 18;
             this.netStructureBox.Text = "400;500;20;2";
-            // 
-            // recreateNetButton
-            // 
             this.recreateNetButton.Location = new System.Drawing.Point(116, 248);
             this.recreateNetButton.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.recreateNetButton.Name = "recreateNetButton";
@@ -222,9 +172,6 @@
             this.recreateNetButton.UseVisualStyleBackColor = true;
             this.recreateNetButton.Click += new System.EventHandler(this.button3_Click);
             this.recreateNetButton.MouseEnter += new System.EventHandler(this.recreateNetButton_MouseEnter);
-            // 
-            // classCounter
-            // 
             this.classCounter.Location = new System.Drawing.Point(250, 192);
             this.classCounter.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.classCounter.Maximum = new decimal(new int[] {
@@ -246,9 +193,6 @@
             0,
             0});
             this.classCounter.ValueChanged += new System.EventHandler(this.classCounter_ValueChanged);
-            // 
-            // label10
-            // 
             this.label10.AutoSize = true;
             this.label10.Location = new System.Drawing.Point(75, 192);
             this.label10.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
@@ -256,9 +200,6 @@
             this.label10.Size = new System.Drawing.Size(165, 20);
             this.label10.TabIndex = 15;
             this.label10.Text = "Количество классов";
-            // 
-            // testNetButton
-            // 
             this.testNetButton.Location = new System.Drawing.Point(244, 402);
             this.testNetButton.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.testNetButton.Name = "testNetButton";
@@ -268,9 +209,6 @@
             this.testNetButton.UseVisualStyleBackColor = true;
             this.testNetButton.Click += new System.EventHandler(this.button2_Click);
             this.testNetButton.MouseEnter += new System.EventHandler(this.testNetButton_MouseEnter);
-            // 
-            // netTrainButton
-            // 
             this.netTrainButton.Location = new System.Drawing.Point(46, 402);
             this.netTrainButton.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.netTrainButton.Name = "netTrainButton";
@@ -280,9 +218,6 @@
             this.netTrainButton.UseVisualStyleBackColor = true;
             this.netTrainButton.Click += new System.EventHandler(this.button1_Click);
             this.netTrainButton.MouseEnter += new System.EventHandler(this.netTrainButton_MouseEnter);
-            // 
-            // AccuracyCounter
-            // 
             this.AccuracyCounter.Location = new System.Drawing.Point(38, 323);
             this.AccuracyCounter.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.AccuracyCounter.Maximum = 100;
@@ -291,9 +226,6 @@
             this.AccuracyCounter.TabIndex = 10;
             this.AccuracyCounter.TickFrequency = 10;
             this.AccuracyCounter.Value = 80;
-            // 
-            // EpochesCounter
-            // 
             this.EpochesCounter.Location = new System.Drawing.Point(250, 151);
             this.EpochesCounter.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.EpochesCounter.Maximum = new decimal(new int[] {
@@ -314,9 +246,6 @@
             0,
             0,
             0});
-            // 
-            // TrainingSizeCounter
-            // 
             this.TrainingSizeCounter.Location = new System.Drawing.Point(250, 109);
             this.TrainingSizeCounter.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.TrainingSizeCounter.Maximum = new decimal(new int[] {
@@ -337,18 +266,12 @@
             0,
             0,
             0});
-            // 
-            // label8
-            // 
             this.label8.AutoSize = true;
             this.label8.Location = new System.Drawing.Point(834, 565);
             this.label8.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label8.Name = "label8";
             this.label8.Size = new System.Drawing.Size(0, 20);
             this.label8.TabIndex = 6;
-            // 
-            // label9
-            // 
             this.label9.AutoSize = true;
             this.label9.Location = new System.Drawing.Point(783, 565);
             this.label9.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
@@ -356,9 +279,6 @@
             this.label9.Size = new System.Drawing.Size(22, 80);
             this.label9.TabIndex = 7;
             this.label9.Text = "0:\r\n1:\r\n2:\r\n3:";
-            // 
-            // trainOneButton
-            // 
             this.trainOneButton.Location = new System.Drawing.Point(771, 738);
             this.trainOneButton.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.trainOneButton.Name = "trainOneButton";
@@ -367,9 +287,6 @@
             this.trainOneButton.Text = "Обучить образцу";
             this.trainOneButton.UseVisualStyleBackColor = true;
             this.trainOneButton.Click += new System.EventHandler(this.btnTrainOne_Click);
-            // 
-            // progressBar1
-            // 
             this.progressBar1.Location = new System.Drawing.Point(776, 652);
             this.progressBar1.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.progressBar1.Name = "progressBar1";
@@ -377,9 +294,6 @@
             this.progressBar1.Step = 1;
             this.progressBar1.Style = System.Windows.Forms.ProgressBarStyle.Continuous;
             this.progressBar1.TabIndex = 10;
-            // 
-            // statusStrip1
-            // 
             this.statusStrip1.ImageScalingSize = new System.Drawing.Size(24, 24);
             this.statusStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.infoStatusLabel});
@@ -389,17 +303,11 @@
             this.statusStrip1.Size = new System.Drawing.Size(1222, 32);
             this.statusStrip1.TabIndex = 11;
             this.statusStrip1.Text = "statusStrip1";
-            // 
-            // infoStatusLabel
-            // 
             this.infoStatusLabel.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
             this.infoStatusLabel.Name = "infoStatusLabel";
             this.infoStatusLabel.Size = new System.Drawing.Size(119, 25);
             this.infoStatusLabel.Text = "Обучите сеть";
             this.infoStatusLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // elapsedTimeLabel
-            // 
             this.elapsedTimeLabel.AutoSize = true;
             this.elapsedTimeLabel.Location = new System.Drawing.Point(783, 691);
             this.elapsedTimeLabel.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
@@ -407,15 +315,9 @@
             this.elapsedTimeLabel.Size = new System.Drawing.Size(62, 20);
             this.elapsedTimeLabel.TabIndex = 12;
             this.elapsedTimeLabel.Text = "Время:";
-            // 
-            // вапрвапрToolStripMenuItem
-            // 
             this.вапрвапрToolStripMenuItem.Name = "вапрвапрToolStripMenuItem";
             this.вапрвапрToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
             this.вапрвапрToolStripMenuItem.Text = "вапрвапр";
-            // 
-            // StatusLabel
-            // 
             this.StatusLabel.AutoSize = true;
             this.StatusLabel.Location = new System.Drawing.Point(882, 526);
             this.StatusLabel.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
@@ -423,9 +325,6 @@
             this.StatusLabel.Size = new System.Drawing.Size(54, 20);
             this.StatusLabel.TabIndex = 15;
             this.StatusLabel.Text = "NONE";
-            // 
-            // NeuralNetworksStand
-            // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1222, 832);

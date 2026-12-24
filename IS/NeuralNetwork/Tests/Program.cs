@@ -6,17 +6,16 @@ using NeuralNetwork1;
 
 internal static class Program
 {
-    // Проверяет обработку изображения и обучение на отдельных тестовых фигурах.
     [STAThread]
     private static void Main()
     {
-        TestStand(); // Проверяем создание формы и сети с настройками по умолчанию.
-        TestDigits(); // Проверяем обе реализации на синтетических цифрах.
+        TestStand();
+        TestDigits();
         using (Bitmap image = new Bitmap(100, 100))
         {
             using (Graphics g = Graphics.FromImage(image))
             {
-                g.Clear(Color.White); // Создаём контрастный образ.
+                g.Clear(Color.White);
                 g.DrawLine(Pens.Black, 30, 20, 70, 80);
             }
             double[] features = DigitFeatures.Extract(image, 160);
@@ -25,7 +24,7 @@ internal static class Program
             if (DigitFeatures.Extract(image, 160, 6).Length != 800)
                 throw new Exception("Ошибка поворота.");
         }
-        GenerateImage generator = new GenerateImage(123); // Фиксируем последовательность фигур.
+        GenerateImage generator = new GenerateImage(123);
         SamplesSet train = new SamplesSet(), test = new SamplesSet();
         for (int i = 0; i < 600; i++) train.AddSample(generator.GenerateFigure());
         for (int i = 0; i < 200; i++) test.AddSample(generator.GenerateFigure());
@@ -41,7 +40,6 @@ internal static class Program
         }
     }
 
-    // Проверяет стартовую конфигурацию без показа окна.
     private static void TestStand()
     {
         var factories = new Dictionary<string, Func<int[], BaseNetwork>>
@@ -50,13 +48,12 @@ internal static class Program
         };
         using (var stand = new NeuralNetworksStand(factories))
         {
-            Sample sample = new GenerateImage(7).GenerateFigure(); // Создаём один образ.
-            stand.Net.Predict(sample); // Проверяем доступность сети формы.
+            Sample sample = new GenerateImage(7).GenerateFigure();
+            stand.Net.Predict(sample);
             if (sample.Output.Length != 4) throw new Exception("Стенд должен иметь четыре выхода.");
         }
     }
 
-    // Проверяет полный путь от изображения до предсказаний двух сетей.
     private static void TestDigits()
     {
         List<double[]> inputs = new List<double[]>();
@@ -67,21 +64,21 @@ internal static class Program
                 using (Graphics graphics = Graphics.FromImage(image))
                 using (Font font = new Font(FontFamily.GenericSansSerif, 90, FontStyle.Regular))
                 {
-                    graphics.Clear(Color.White); // Контрастный фон для бинаризации.
-                    graphics.DrawString(digit.ToString(), font, Brushes.Black, 25, 10); // Рисуем цифру.
+                    graphics.Clear(Color.White);
+                    graphics.DrawString(digit.ToString(), font, Brushes.Black, 25, 10);
                 }
                 foreach (double angle in new[] { -6.0, 0.0, 6.0 })
                 {
-                    inputs.Add(DigitFeatures.Extract(image, 160, angle)); // Повороты обучающего образца.
+                    inputs.Add(DigitFeatures.Extract(image, 160, angle));
                     labels.Add(digit);
                 }
             }
         DigitClassifier model = new DigitClassifier();
-        model.Train(inputs.ToArray(), labels.ToArray(), 200, epoch => { }); // Обучаем обе сети на синтетической выборке.
+        model.Train(inputs.ToArray(), labels.ToArray(), 200, epoch => { });
         int own = 0, accord = 0;
         for (int i = 1; i < inputs.Count; i += 3)
         {
-            double[][] result = model.Predict(inputs[i]); // Проверяем распознавание.
+            double[][] result = model.Predict(inputs[i]);
             if (DigitClassifier.ClassOf(result[0]) == labels[i]) own++;
             if (DigitClassifier.ClassOf(result[1]) == labels[i]) accord++;
         }

@@ -7,55 +7,29 @@ using System.Threading.Tasks;
 
 namespace NeuralNetwork1
 {
-    /// <summary>
-    /// Тип фигуры
-    /// </summary>
     public enum FigureType : byte { Triangle = 0, Rectangle, Circle, Sinusiod, Undef };
     
     public class GenerateImage
     {
-        /// <summary>
-        /// Бинарное представление образа
-        /// </summary>
         public bool[,] img = new bool[200, 200];
         
-        //  private int margin = 50;
-        private readonly Random rand; // Генератор можно закрепить для повторяемых проверок.
+        private readonly Random rand;
 
-        /// <summary>Создаёт генератор фигур с необязательным начальным зерном.</summary>
         public GenerateImage(int? seed = null)
         {
             rand = seed.HasValue ? new Random(seed.Value) : new Random();
         }
         
-        /// <summary>
-        /// Текущая сгенерированная фигура
-        /// </summary>
         public FigureType currentFigure = FigureType.Undef;
 
-        /// <summary>
-        /// Количество классов генерируемых фигур (4 - максимум)
-        /// </summary>
         public int FigureCount { get; set; } = 4;
 
-        /// <summary>
-        /// Диапазон смещения центра фигуры (по умолчанию +/- 20 пикселов от центра)
-        /// </summary>
         public int FigureCenterGitter { get; set; } = 50;
 
-        /// <summary>
-        /// Диапазон разброса размера фигур
-        /// </summary>
         public int FigureSizeGitter { get; set; } = 50;
 
-        /// <summary>
-        /// Диапазон разброса размера фигур
-        /// </summary>
         public int FigureSize { get; set; } = 100;
         
-        /// <summary>
-        /// Очистка образа
-        /// </summary>
         public void ClearImage()
         {
             for (int i = 0; i < 200; ++i)
@@ -79,7 +53,6 @@ namespace NeuralNetwork1
                         input[i] += 1;
                         input[200 + j] += 1;
                     }
-            // Приводим число закрашенных пикселей на линии к диапазону [0, 1].
             for (int i = 0; i < input.Length; i++) input[i] /= 200.0;
             return new Sample(input, FigureCount, type);
         }
@@ -170,7 +143,7 @@ namespace NeuralNetwork1
             currentFigure = FigureType.Triangle;
             Point leftUpper = GetLeftUpperPoint();
             Point downLeft = GetRightDownPoint();
-            int centerX = (leftUpper.X + downLeft.X) / 2; // Вершина над серединой основания.
+            int centerX = (leftUpper.X + downLeft.X) / 2;
 
 
             Bresenham(leftUpper.X, downLeft.Y, centerX, leftUpper.Y);
@@ -251,10 +224,6 @@ namespace NeuralNetwork1
             }
         }
 
-        /// <summary>
-        /// Возвращает битовое изображение для вывода образа
-        /// </summary>
-        /// <returns></returns>
         public Bitmap GenBitmap()
         {
             Bitmap drawArea = new Bitmap(200, 200);

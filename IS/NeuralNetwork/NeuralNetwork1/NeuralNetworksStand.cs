@@ -10,14 +10,8 @@ namespace NeuralNetwork1
 {
     public partial class NeuralNetworksStand : Form
     {
-        /// <summary>
-        /// Генератор изображений (образов)
-        /// </summary>
         GenerateImage generator = new GenerateImage();
 
-        /// <summary>
-        /// Текущая выбранная через селектор нейросеть
-        /// </summary>
         public BaseNetwork Net
         {
             get
@@ -33,21 +27,17 @@ namespace NeuralNetwork1
         private readonly Dictionary<string, Func<int[], BaseNetwork>> networksFabric;
         private Dictionary<string, BaseNetwork> networksCache = new Dictionary<string, BaseNetwork>();
 
-        /// <summary>
-        /// Конструктор формы стенда для работы с сетями
-        /// </summary>
-        /// <param name="networksFabric">Словарь функций, создающих сети с заданной структурой</param>
         public NeuralNetworksStand(Dictionary<string, Func<int[], BaseNetwork>> networksFabric)
         {
             InitializeComponent();
-            classCounter.Value = 4; // По умолчанию распознаём все четыре фигуры задания.
-            netStructureBox.Text = "400;64;32;4"; // Небольшие скрытые слои ускоряют демонстрацию.
+            classCounter.Value = 4;
+            netStructureBox.Text = "400;64;32;4";
             Button cameraButton = new Button
             {
                 Text = "Рукописные цифры",
                 Location = new System.Drawing.Point(970, 738),
                 Size = new System.Drawing.Size(230, 46)
-            }; // Открывает стенд второго варианта.
+            };
             cameraButton.Click += (sender, args) => { using (CameraStand form = new CameraStand()) form.ShowDialog(this); };
             Controls.Add(cameraButton);
             this.networksFabric = networksFabric;
@@ -97,21 +87,18 @@ namespace NeuralNetwork1
         private async Task<double> train_networkAsync(int training_size, int epoches, double acceptable_error,
             bool parallel = true)
         {
-            //  Выключаем всё ненужное
             label1.Text = "Выполняется обучение...";
             label1.ForeColor = Color.Red;
             groupBox1.Enabled = false;
             pictureBox1.Enabled = false;
             trainOneButton.Enabled = false;
 
-            //  Создаём новую обучающую выборку
             SamplesSet samples = new SamplesSet();
 
             for (int i = 0; i < training_size; i++)
                 samples.AddSample(generator.GenerateFigure());
             try
             {
-                //  Обучение запускаем асинхронно, чтобы не блокировать форму
                 var curNet = Net;
                 double f = await Task.Run(() => curNet.TrainOnDataSet(samples, epoches, acceptable_error, parallel));
 
@@ -130,7 +117,7 @@ namespace NeuralNetwork1
             }
             finally
             {
-                groupBox1.Enabled = true; // Возвращаем управление и после ошибки.
+                groupBox1.Enabled = true;
                 pictureBox1.Enabled = true;
                 trainOneButton.Enabled = true;
             }
@@ -140,17 +127,15 @@ namespace NeuralNetwork1
 
         private void button1_Click(object sender, EventArgs e)
         {
-#pragma warning disable CS4014 // Because this call is not awaited, execution of the current method continues before the call is completed
+#pragma warning disable CS4014
             train_networkAsync((int) TrainingSizeCounter.Value, (int) EpochesCounter.Value,
                 (100 - AccuracyCounter.Value) / 100.0, parallelCheckBox.Checked);
-#pragma warning restore CS4014 // Because this call is not awaited, execution of the current method continues before the call is completed
+#pragma warning restore CS4014
         }
 
         private void button2_Click(object sender, EventArgs e)
         {
             Enabled = false;
-            //  Тут просто тестирование новой выборки
-            //  Создаём новую обучающую выборку
             SamplesSet samples = new SamplesSet();
 
             for (int i = 0; i < (int) TrainingSizeCounter.Value; i++)
@@ -166,7 +151,6 @@ namespace NeuralNetwork1
 
         private void button3_Click(object sender, EventArgs e)
         {
-            //  Проверяем корректность задания структуры сети
             int[] structure;
             try { structure = CurrentNetworkStructure(); }
             catch (Exception)
@@ -183,10 +167,8 @@ namespace NeuralNetwork1
                 return;
             }
 
-            // Чистим старые подписки сетей
             foreach (var network in networksCache.Values)
                 network.TrainProgress -= UpdateLearningInfo;
-            // Пересоздаём все сети с новой структурой
             networksCache = networksCache.ToDictionary(oldNet => oldNet.Key, oldNet => CreateNetwork(oldNet.Key));
         }
 
@@ -202,8 +184,8 @@ namespace NeuralNetwork1
             if (!int.TryParse(vals.Last(), out _)) return;
             vals[vals.Length - 1] = classCounter.Value.ToString();
             netStructureBox.Text = vals.Aggregate((partialPhrase, word) => $"{partialPhrase};{word}");
-            foreach (var network in networksCache.Values) network.TrainProgress -= UpdateLearningInfo; // Отключаем старые сети.
-            networksCache.Clear(); // Следующее обращение создаст сеть с новым числом выходов.
+            foreach (var network in networksCache.Values) network.TrainProgress -= UpdateLearningInfo;
+            networksCache.Clear();
         }
 
         private void btnTrainOne_Click(object sender, EventArgs e)
