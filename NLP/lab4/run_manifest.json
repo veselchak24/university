@@ -1,0 +1,28 @@
+{
+  "created_utc": "2026-12-26T12:25:17.760021+00:00",
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "embedding_model": "intfloat/multilingual-e5-small",
+  "model_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+  "seed": 42,
+  "do_sample": false,
+  "max_new_tokens": 250,
+  "chunk_size": 100,
+  "chunk_overlap": 20,
+  "top_k": 5,
+  "rrf_k": 60,
+  "quantization": "NF4/float16",
+  "gpu": "NVIDIA GeForce RTX 5070",
+  "packages": {
+    "torch": "2.11.0+cu128",
+    "transformers": "5.27.1",
+    "sentence-transformers": "6.3.0",
+    "bitsandbytes": "0.51.0",
+    "rank-bm25": "0.2.2"
+  },
+  "input_sha256": {
+    "rag_corpus.json": "46b94e9713e7db117d34a15064c227b2e125b17887ec8b993997aa48646c4cc0",
+    "variant_V2.json": "5543922d589870e1c482846bba4fa3853a37ad9f4c08a9930932a59982f86448",
+    "results_utils.py": "da3ddccc9f0fe3df412b1711321f9facfc375805ccb8a3b38998902bf0a95825"
+  },
+  "raw_sha256": "2136689ab6eaaac96e55e5a2af9dade433bf609f76a48741d8e0b5c37b29271e"
+}
