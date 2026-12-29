@@ -11,6 +11,15 @@ namespace SimpleLang.Visitors
         private void Indent() { Text.Append(new string(' ', indent * 2)); }
         private void Print(string s) { Text.Append(s); }
         private void PrintLine(string s) { Indent(); Text.AppendLine(s); }
+        private void PrintStatements(System.Collections.Generic.List<StatementNode> statements)
+        {
+            for (int i = 0; i < statements.Count; i++)
+            {
+                statements[i].Visit(this);
+                if (i + 1 < statements.Count && Text.Length >= System.Environment.NewLine.Length)
+                    Text.Insert(Text.Length - System.Environment.NewLine.Length, ";");
+            }
+        }
 
         public override void VisitActorNode(ActorNode n)
         {
@@ -28,7 +37,7 @@ namespace SimpleLang.Visitors
         {
             PrintLine("case " + n.Pattern + " =>");
             indent++;
-            foreach (var st in n.Body.StList) st.Visit(this);
+            PrintStatements(n.Body.StList);
             indent--;
         }
         public override void VisitIdNode(IdNode id) { Print(id.Name); }
@@ -60,7 +69,7 @@ namespace SimpleLang.Visitors
         {
             PrintLine("{");
             indent++;
-            foreach (var st in bl.StList) st.Visit(this);
+            PrintStatements(bl.StList);
             indent--;
             PrintLine("}");
         }
