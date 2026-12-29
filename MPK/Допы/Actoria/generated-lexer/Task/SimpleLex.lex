@@ -38,7 +38,7 @@ ID      {Alpha}{AlphaDigit}*
   return (int)Tok.RNUM;
 }
 
-\"([^\"]|\\.)*\"         { return (int)Tok.STRING; }
+\"([^\"\\\r\n]|\\.)*\"         { return (int)Tok.STRING; }
 
 actor        { return (int)Tok.ACTOR; }
 receive      { return (int)Tok.RECEIVE; }
@@ -103,7 +103,8 @@ not          { return (int)Tok.NOT; }
 
 public void LexError()
 {
-    Console.WriteLine("({0},{1}): unknown symbol '{2}'", yyline, yycol, yytext);
+    throw new System.IO.InvalidDataException(
+        string.Format("Лексическая ошибка ({0},{1}): {2}", yyline, yycol, yytext));
 }
 
 public string TokToString(Tok tok)
