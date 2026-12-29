@@ -1,0 +1,5 @@
+# Добавьте этот блок в ~/.hermes/config.yaml, заменив пути.
+mcp_servers:
+  university:
+    command: "/opt/uni-agent/.venv/bin/python"
+    args: ["/opt/uni-agent/serve.py"]

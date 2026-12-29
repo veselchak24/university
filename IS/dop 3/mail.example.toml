@@ -1,0 +1,8 @@
+# Скопируйте в mail.local.toml. Этот файл не включайте в Git с паролем.
+[mail]
+user = "aanopka@sfedu.ru"
+password = "" # Пароль приложения Яндекса
+imap_host = "imap.yandex.ru"
+imap_port = 993
+smtp_host = "smtp.yandex.ru"
+smtp_port = 465

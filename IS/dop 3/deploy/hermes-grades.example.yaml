@@ -1,0 +1,9 @@
+# Добавьте запись в mcp_servers в конфигурации Hermes.
+mcp_servers:
+  grades:
+    # Для разделения пользователей в WSL настройте sudoers по GRADES.md.
+    command: "/usr/bin/sudo"
+    args: ["-n", "-u", "grades-svc", "/opt/uni-agent/.venv/bin/python", "-m", "grade_bot.server"]
+    cwd: "/opt/uni-agent"
+    tools:
+      include: [process_grades]

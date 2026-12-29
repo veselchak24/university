@@ -1,0 +1,10 @@
+[Unit]
+Description=Периодический запуск Hermes для бота баллов
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+Unit=grades-hermes.service
+
+[Install]
+WantedBy=timers.target

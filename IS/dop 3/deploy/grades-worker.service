@@ -1,0 +1,15 @@
+[Unit]
+Description=Закрытый бот баллов через MCP
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=grades-svc
+WorkingDirectory=/opt/uni-agent
+ExecStart=/opt/uni-agent/.venv/bin/python -m grade_bot.worker
+Restart=on-failure
+RestartSec=15
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

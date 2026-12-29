@@ -1,0 +1,9 @@
+[Unit]
+Description=Обработка очереди баллов агентом Hermes
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=hermes-user
+WorkingDirectory=/opt/uni-agent
+ExecStart=/home/hermes-user/.local/bin/hermes chat --oneshot --quiet --skills grade-bot -q "Используй навык grade-bot и обработай очередь один раз. Сообщи только счётчики."

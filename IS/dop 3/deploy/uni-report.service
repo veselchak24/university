@@ -1,0 +1,8 @@
+[Unit]
+Description=Учебный отчёт Telegram через MCP и Ollama
+
+[Service]
+Type=oneshot
+User=uni-agent
+WorkingDirectory=/opt/uni-agent
+ExecStart=/opt/uni-agent/.venv/bin/python -m uni_agent.pipeline live --deliver --clips

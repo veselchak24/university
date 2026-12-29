@@ -1,0 +1,10 @@
+[Unit]
+Description=Проверка Telegram каждые две минуты
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=2min
+Unit=uni-report.service
+
+[Install]
+WantedBy=timers.target
