@@ -34,6 +34,20 @@ namespace SimpleLang.Visitors
         public override void VisitSelfNode(SelfNode n) { code.Emit(OpCodes.Ldstr, "self"); valueType = typeof(string); }
         public override void VisitBinOpNode(BinOpNode n)
         {
+            if (n.Op == "and" || n.Op == "or")
+            {
+                var shortcut = code.DefineLabel();
+                var finish = code.DefineLabel();
+                n.Left.Visit(this); Require(typeof(bool));
+                code.Emit(n.Op == "and" ? OpCodes.Brfalse : OpCodes.Brtrue, shortcut);
+                n.Right.Visit(this); Require(typeof(bool));
+                code.Emit(OpCodes.Br, finish);
+                code.MarkLabel(shortcut);
+                code.Emit(OpCodes.Ldc_I4, n.Op == "and" ? 0 : 1);
+                code.MarkLabel(finish);
+                valueType = typeof(bool);
+                return;
+            }
             n.Left.Visit(this); Require(typeof(int));
             n.Right.Visit(this); Require(typeof(int));
             switch (n.Op)
