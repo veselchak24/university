@@ -11,156 +11,114 @@ namespace SimpleLexer
 
     public enum Tok
     {
-        EOF, ID, INUM,
-        ACTOR, RECEIVE, CASE, SEND, SPAWN, SELF, BECOME, STOP,
-        ARROW, LPAREN, RPAREN, LBRACE, RBRACE, COMMA, SEMICOLON,
+        EOF, ID, INUM, ACTOR, RECEIVE, CASE, SEND, SPAWN, SELF, BECOME, STOP,
+        ARROW, LPAREN, RPAREN, LBRACE, RBRACE, COMMA, SEMICOLON
     }
 
     public class Lexer
     {
-        private char currentCh;
+        private readonly string source;
+        private int index, row = 1, col = 1;
+        private readonly Dictionary<string, Tok> keywordsMap = new Dictionary<string, Tok>
+        {
+            ["actor"] = Tok.ACTOR, ["receive"] = Tok.RECEIVE, ["case"] = Tok.CASE,
+            ["send"] = Tok.SEND, ["spawn"] = Tok.SPAWN, ["self"] = Tok.SELF,
+            ["become"] = Tok.BECOME, ["stop"] = Tok.STOP
+        };
+
         public int LexRow, LexCol;
-        private int row, col;
-        private TextReader inputReader;
-        private Dictionary<string, Tok> keywordsMap;
         public Tok LexKind;
-        public string LexText;
+        public string LexText = "";
         public int LexValue;
-        private string CurrentLineText;
 
         public Lexer(TextReader input)
         {
-            CurrentLineText = "";
-            inputReader = input;
-            keywordsMap = new Dictionary<string, Tok>();
-            InitKeywords();
-            row = 1; col = 0;
-            NextCh();
+            source = input.ReadToEnd();
             NextLexem();
         }
 
-        private void PassSpaces()
-        {
-            while (char.IsWhiteSpace(currentCh))
-                NextCh();
-        }
+        private char Current => index < source.Length ? source[index] : '\0';
+        private char Peek => index + 1 < source.Length ? source[index + 1] : '\0';
 
-        private void InitKeywords()
+        private void NextCh()
         {
-            // TODO: add keywords
+            if (index >= source.Length) return;
+            if (source[index++] == '\n') { row++; col = 1; }
+            else col++;
         }
 
         public string FinishCurrentLine()
         {
-            return CurrentLineText + inputReader.ReadLine();
+            int start = index;
+            while (start > 0 && source[start - 1] != '\n') start--;
+            int end = source.IndexOf('\n', start);
+            return source.Substring(start, (end < 0 ? source.Length : end) - start).TrimEnd('\r');
         }
 
-        private void LexError(string message)
+        private void SkipTrivia()
         {
-            throw new LexerException(message);
-        }
-
-        private void NextCh()
-        {
-            LexText += currentCh;
-            var nextChar = inputReader.Read();
-            if (nextChar != -1)
+            while (true)
             {
-                currentCh = (char)nextChar;
-                if (currentCh != '\n')
+                while (char.IsWhiteSpace(Current)) NextCh();
+                if (Current == '%' || (Current == '-' && Peek == '-'))
                 {
-                    col += 1;
-                    CurrentLineText += currentCh;
+                    while (Current != '\0' && Current != '\n') NextCh();
                 }
-                else
+                else if (Current == '{' && Peek == '-')
                 {
-                    row += 1;
-                    col = 0;
-                    CurrentLineText = "";
+                    int startRow = row, startCol = col, depth = 1;
+                    NextCh(); NextCh();
+                    while (depth > 0)
+                    {
+                        if (Current == '\0') throw new LexerException($"Незакрытый комментарий ({startRow}:{startCol})");
+                        if (Current == '{' && Peek == '-') { depth++; NextCh(); NextCh(); }
+                        else if (Current == '-' && Peek == '}') { depth--; NextCh(); NextCh(); }
+                        else NextCh();
+                    }
                 }
-            }
-            else
-            {
-                currentCh = (char)0;
+                else return;
             }
         }
 
         public void NextLexem()
         {
-            PassSpaces();
-            LexText = "";
-            LexRow = row;
-            LexCol = col;
-
-            if (currentCh == '{')
+            SkipTrivia();
+            LexRow = row; LexCol = col;
+            int start = index;
+            if (Current == '\0') LexKind = Tok.EOF;
+            else if (char.IsLetter(Current) || Current == '_')
             {
-                NextCh();
-                LexKind = Tok.LBRACE;
+                do NextCh(); while (char.IsLetterOrDigit(Current) || Current == '_');
+                string word = source.Substring(start, index - start);
+                LexKind = keywordsMap.TryGetValue(word, out var kind) ? kind : Tok.ID;
             }
-            else if (currentCh == '}')
+            else if (char.IsDigit(Current))
             {
-                NextCh();
-                LexKind = Tok.RBRACE;
-            }
-            else if (currentCh == '(')
-            {
-                NextCh();
-                LexKind = Tok.LPAREN;
-            }
-            else if (currentCh == ')')
-            {
-                NextCh();
-                LexKind = Tok.RPAREN;
-            }
-            else if (currentCh == ',')
-            {
-                NextCh();
-                LexKind = Tok.COMMA;
-            }
-            else if (currentCh == ';')
-            {
-                NextCh();
-                LexKind = Tok.SEMICOLON;
-            }
-            else if (char.IsLetter(currentCh))
-            {
-                while (char.IsLetterOrDigit(currentCh))
-                    NextCh();
-                if (keywordsMap.ContainsKey(LexText))
-                    LexKind = keywordsMap[LexText];
-                else
-                    LexKind = Tok.ID;
-            }
-            else if (char.IsDigit(currentCh))
-            {
-                while (char.IsDigit(currentCh))
-                    NextCh();
-                LexValue = Int32.Parse(LexText);
+                do NextCh(); while (char.IsDigit(Current));
+                if (!int.TryParse(source.Substring(start, index - start), out LexValue))
+                    throw new LexerException($"Число вне диапазона int ({LexRow}:{LexCol})");
                 LexKind = Tok.INUM;
-            }
-            else if ((int)currentCh == 0)
-            {
-                LexKind = Tok.EOF;
             }
             else
             {
-                LexError("bad character");
+                char ch = Current;
+                NextCh();
+                switch (ch)
+                {
+                    case '{': LexKind = Tok.LBRACE; break;
+                    case '}': LexKind = Tok.RBRACE; break;
+                    case '(': LexKind = Tok.LPAREN; break;
+                    case ')': LexKind = Tok.RPAREN; break;
+                    case ',': LexKind = Tok.COMMA; break;
+                    case ';': LexKind = Tok.SEMICOLON; break;
+                    case '=' when Current == '>': NextCh(); LexKind = Tok.ARROW; break;
+                    default: throw new LexerException($"Недопустимый символ '{ch}' ({LexRow}:{LexCol})");
+                }
             }
+            LexText = source.Substring(start, index - start);
         }
 
-        public string TokToString(Tok t)
-        {
-            var result = t.ToString();
-            switch (t)
-            {
-                case Tok.ID:
-                    result += ' ' + LexText;
-                    break;
-                case Tok.INUM:
-                    result += ' ' + LexValue.ToString();
-                    break;
-            }
-            return result;
-        }
+        public string TokToString(Tok t) => t == Tok.ID ? t + " " + LexText :
+            t == Tok.INUM ? t + " " + LexValue : t.ToString();
     }
 }
