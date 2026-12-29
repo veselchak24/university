@@ -204,8 +204,31 @@ namespace SimpleParser
             }
             if (Match(Tok.LPAREN)) { Expr(); Expect(Tok.RPAREN); return; }
             if (Match(Tok.INUM) || Match(Tok.RNUM) || Match(Tok.STRING)) return;
-            if (Match(Tok.ID) || Match(Tok.SELF) || Match(Tok.SEND) ||
-                Match(Tok.SPAWN) || Match(Tok.BECOME) || Match(Tok.STOP))
+            if (Match(Tok.SEND))
+            {
+                Expect(Tok.LPAREN); Expr(); Expect(Tok.COMMA); Expr(); Expect(Tok.RPAREN);
+                return;
+            }
+            if (Match(Tok.SPAWN) || Match(Tok.BECOME))
+            {
+                Expect(Tok.LPAREN); Expr(); Expect(Tok.RPAREN);
+                return;
+            }
+            if (Match(Tok.STOP))
+            {
+                if (Match(Tok.LPAREN))
+                {
+                    if (Kind != Tok.RPAREN) Expr();
+                    Expect(Tok.RPAREN);
+                }
+                return;
+            }
+            if (Match(Tok.SELF))
+            {
+                if (Match(Tok.LPAREN)) Expect(Tok.RPAREN);
+                return;
+            }
+            if (Match(Tok.ID))
             {
                 if (Match(Tok.LPAREN))
                 {
