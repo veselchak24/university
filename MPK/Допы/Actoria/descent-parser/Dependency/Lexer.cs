@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -104,7 +104,7 @@ namespace SimpleLexer
             errorDescription.Append("\n");
             errorDescription.Append(FinishCurrentLine());
             errorDescription.Append("\n");
-            errorDescription.Append(new String(' ', col - 1) + '^');
+            errorDescription.Append(new String(' ', Math.Max(0, col - 1)) + '^');
             errorDescription.Append("\n");
             if (message != "")
                 errorDescription.Append(message);
@@ -172,6 +172,7 @@ SkipComment:
                         NextCh();
                     }
                 }
+                if (commentDepth != 0) LexError("Незакрытый комментарий");
                 goto SkipComment;
             }
             else if (currentCh == '{')
