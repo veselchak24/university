@@ -1,105 +1,88 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
-using ProgramTree;
+using System.Reflection;
 using System.Reflection.Emit;
+using ProgramTree;
 
 namespace SimpleLang.Visitors
 {
     public class GenCodeVisitor : Visitor
     {
-        private Dictionary<string, LocalBuilder> vars = new Dictionary<string, LocalBuilder>();
-        private GenCodeCreator genc;
+        private readonly GenCodeCreator code = new GenCodeCreator();
+        private readonly Stack<Dictionary<string, LocalBuilder>> scopes = new Stack<Dictionary<string, LocalBuilder>>();
+        private Type valueType;
+        public GenCodeVisitor() { scopes.Push(new Dictionary<string, LocalBuilder>()); }
 
-        public GenCodeVisitor()
+        private LocalBuilder Find(string name)
         {
-            genc = new GenCodeCreator();
+            foreach (var scope in scopes)
+                if (scope.TryGetValue(name, out var local)) return local;
+            throw new InvalidOperationException("Необъявленная переменная: " + name);
         }
-
-        public override void VisitIdNode(IdNode id)
+        private void Require(Type type)
         {
-            genc.Emit(OpCodes.Ldloc, vars[id.Name]);
+            if (valueType != type) throw new InvalidOperationException("Ожидался тип " + type.Name);
         }
-
-        public override void VisitIntNumNode(IntNumNode num)
+        public override void VisitIdNode(IdNode n)
         {
-            genc.Emit(OpCodes.Ldc_I4, num.Num);
+            var local = Find(n.Name);
+            code.Emit(OpCodes.Ldloc, local);
+            valueType = local.LocalType;
         }
-
-        public override void VisitStringNode(StringNode n)
+        public override void VisitIntNumNode(IntNumNode n) { code.Emit(OpCodes.Ldc_I4, n.Num); valueType = typeof(int); }
+        public override void VisitStringNode(StringNode n) { code.Emit(OpCodes.Ldstr, n.Value); valueType = typeof(string); }
+        public override void VisitSelfNode(SelfNode n) { code.Emit(OpCodes.Ldstr, "self"); valueType = typeof(string); }
+        public override void VisitBinOpNode(BinOpNode n)
         {
-            foreach (char c in n.Value)
+            n.Left.Visit(this); Require(typeof(int));
+            n.Right.Visit(this); Require(typeof(int));
+            switch (n.Op)
             {
-                genc.Emit(OpCodes.Ldc_I4, (int)c);
+                case "+": code.Emit(OpCodes.Add); break;
+                case "-": code.Emit(OpCodes.Sub); break;
+                case "*": code.Emit(OpCodes.Mul); break;
+                case "/": code.Emit(OpCodes.Div); break;
+                case "==": code.Emit(OpCodes.Ceq); valueType = typeof(bool); return;
+                case "!=": code.Emit(OpCodes.Ceq); code.Emit(OpCodes.Ldc_I4, 0); code.Emit(OpCodes.Ceq); valueType = typeof(bool); return;
+                case "<": code.Emit(OpCodes.Clt); valueType = typeof(bool); return;
+                case ">": code.Emit(OpCodes.Cgt); valueType = typeof(bool); return;
+                case "<=": code.Emit(OpCodes.Cgt); code.Emit(OpCodes.Ldc_I4, 0); code.Emit(OpCodes.Ceq); valueType = typeof(bool); return;
+                case ">=": code.Emit(OpCodes.Clt); code.Emit(OpCodes.Ldc_I4, 0); code.Emit(OpCodes.Ceq); valueType = typeof(bool); return;
+                default: throw new NotSupportedException("Оператор: " + n.Op);
             }
+            valueType = typeof(int);
         }
-
-        public override void VisitBinOpNode(BinOpNode binop)
-        {
-            binop.Left.Visit(this);
-            binop.Right.Visit(this);
-            switch (binop.Op)
-            {
-                case "+": genc.Emit(OpCodes.Add); break;
-                case "-": genc.Emit(OpCodes.Sub); break;
-                case "*": genc.Emit(OpCodes.Mul); break;
-                case "/": genc.Emit(OpCodes.Div); break;
-            }
-        }
-
         public override void VisitCallNode(CallNode n)
         {
-            foreach (var arg in n.Args)
-                arg.Visit(this);
+            foreach (var arg in n.Args) { arg.Visit(this); Require(typeof(int)); }
+            MethodInfo method = n.Name == "abs" && n.Args.Count == 1
+                ? typeof(Math).GetMethod("Abs", new[] { typeof(int) })
+                : n.Name == "min" && n.Args.Count == 2 ? typeof(Math).GetMethod("Min", new[] { typeof(int), typeof(int) })
+                : n.Name == "max" && n.Args.Count == 2 ? typeof(Math).GetMethod("Max", new[] { typeof(int), typeof(int) }) : null;
+            if (method == null) throw new NotSupportedException("Неизвестная функция: " + n.Name);
+            code.Emit(OpCodes.Call, method); valueType = typeof(int);
         }
-
-        public override void VisitSendNode(SendNode n)
-        {
-            n.Msg.Visit(this);
-            genc.EmitWriteLine();
-        }
-
-        public override void VisitSpawnNode(SpawnNode n) { }
-
-        public override void VisitBecomeNode(BecomeNode n) { }
-
-        public override void VisitStopNode(StopNode n) { }
-
+        public override void VisitSendNode(SendNode n) { n.Msg.Visit(this); code.EmitWriteLine(valueType); }
         public override void VisitLetNode(LetNode n)
         {
             n.Expr.Visit(this);
-            if (!vars.ContainsKey(n.Name))
-                vars[n.Name] = genc.DeclareLocal(typeof(int));
-            genc.Emit(OpCodes.Stloc, vars[n.Name]);
+            var scope = scopes.Peek();
+            if (scope.ContainsKey(n.Name)) throw new InvalidOperationException("Повторное объявление: " + n.Name);
+            var local = code.DeclareLocal(valueType);
+            scope.Add(n.Name, local); code.Emit(OpCodes.Stloc, local);
         }
-
-        public override void VisitBlockNode(BlockNode bl)
+        public override void VisitBlockNode(BlockNode n)
         {
-            foreach (var st in bl.StList)
-                st.Visit(this);
+            scopes.Push(new Dictionary<string, LocalBuilder>());
+            foreach (var st in n.StList) st.Visit(this);
+            scopes.Pop();
         }
-
-        public override void VisitExprStatementNode(ExprStatementNode n)
-        {
-            n.Expr.Visit(this);
-        }
-
-        public override void VisitEmptyNode(EmptyNode n) { }
-        public override void VisitSelfNode(SelfNode n) { }
-
-        public void EndProgram()
-        {
-            genc.EndProgram();
-        }
-
-        public void RunProgram()
-        {
-            genc.RunProgram();
-        }
-
-        public void PrintCommands()
-        {
-            foreach (var s in genc.commands)
-                Console.WriteLine(s);
-        }
+        public override void VisitExprStatementNode(ExprStatementNode n) { n.Expr.Visit(this); code.Emit(OpCodes.Pop); }
+        public override void VisitSpawnNode(SpawnNode n) => throw new NotSupportedException("spawn требует среды исполнения актёров");
+        public override void VisitBecomeNode(BecomeNode n) => throw new NotSupportedException("become требует среды исполнения актёров");
+        public override void VisitStopNode(StopNode n) => throw new NotSupportedException("stop требует среды исполнения актёров");
+        public void EndProgram() => code.EndProgram();
+        public void RunProgram() => code.RunProgram();
+        public void PrintCommands() { foreach (var s in code.commands) Console.WriteLine(s); }
     }
 }
