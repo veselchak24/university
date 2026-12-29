@@ -21,6 +21,25 @@ namespace SimpleLang.Visitors
             }
         }
 
+        public override void VisitActorNode(ActorNode n)
+        {
+            PrintLine("actor " + n.Name + " {");
+            indent++;
+            PrintLine("receive {");
+            indent++;
+            foreach (var c in n.Cases) c.Visit(this);
+            indent--;
+            PrintLine("}");
+            indent--;
+            PrintLine("}");
+        }
+        public override void VisitCaseNode(CaseNode n)
+        {
+            PrintLine("case " + n.Pattern + " =>");
+            indent++;
+            PrintStatements(n.Body.StList);
+            indent--;
+        }
         public override void VisitIdNode(IdNode id) { Print(id.Name); }
         public override void VisitIntNumNode(IntNumNode num) { Print(num.Num.ToString()); }
         public override void VisitStringNode(StringNode n) { Print("\"" + n.Value + "\""); }

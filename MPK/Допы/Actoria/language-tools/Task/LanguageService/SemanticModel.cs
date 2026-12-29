@@ -17,6 +17,7 @@ namespace LanguageService
         {
             public Scope Scope;
             public int Start, End;
+            public bool IsCase;
         }
         private static readonly HashSet<string> Keywords = new HashSet<string>(
             "actor receive case send spawn self become stop module import export supervise strategy child restart try catch fn let if then else type match and or not".Split(' '));
@@ -117,29 +118,56 @@ namespace LanguageService
             }
             var spans = new Stack<ScopeSpan>();
             spans.Push(scopes[0]);
+            bool pattern = false, patternName = false;
+            void Open(int offset, bool isCase)
+            {
+                var child = new Scope(scopes.Count, ScopeKind.Block, current);
+                var span = new ScopeSpan { Scope = child, Start = offset, End = text.Text.Length, IsCase = isCase };
+                scopes.Add(span); spans.Push(span); current = child;
+            }
+            void Close(int offset)
+            {
+                if (spans.Count <= 1) return;
+                spans.Pop().End = offset;
+                current = current.Parent;
+            }
+            Symbol Declare(Token token, SymbolKind kind)
+            {
+                var symbol = new Symbol(token.Text, kind, text.Span(token.Start, token.End), current.Id);
+                references[symbol] = new List<Range>();
+                if (current.Declarations.ContainsKey(token.Text)) duplicates.Add(symbol);
+                else current.Declarations.Add(token.Text, symbol);
+                return symbol;
+            }
             for (int i = 0; i < tokens.Count; i++)
             {
                 Token t = tokens[i];
-                if (t.Text == "{")
+                string previous = i > 0 ? tokens[i - 1].Text : "";
+                string next = i + 1 < tokens.Count ? tokens[i + 1].Text : "";
+                if (t.Text == "case")
                 {
-                    var child = new Scope(scopes.Count, ScopeKind.Block, current);
-                    var span = new ScopeSpan { Scope = child, Start = t.Start, End = text.Text.Length };
-                    scopes.Add(span); spans.Push(span); current = child;
+                    if (spans.Peek().IsCase) Close(t.Start);
+                    Open(t.Start, true); pattern = true; patternName = true;
                 }
-                else if (t.Text == "}" && spans.Count > 1)
+                else if (t.Text == "=" && next == ">") pattern = false;
+                else if (t.Text == "{") Open(t.Start, false);
+                else if (t.Text == "}")
                 {
-                    spans.Pop().End = t.End;
-                    current = current.Parent;
+                    if (spans.Peek().IsCase) Close(t.Start);
+                    Close(t.End);
                 }
                 else if (t.Identifier)
                 {
-                    string previous = i > 0 ? tokens[i - 1].Text : "";
-                    string next = i + 1 < tokens.Count ? tokens[i + 1].Text : "";
                     Range range = text.Span(t.Start, t.End);
-                    if (previous == "let")
+                    if (previous == "actor") Declare(t, SymbolKind.Actor);
+                    else if (pattern)
                     {
-                        var symbol = new Symbol(t.Text, SymbolKind.Variable, range, current.Id);
-                        references[symbol] = new List<Range>();
+                        if (patternName) patternName = false;
+                        else Declare(t, SymbolKind.Parameter);
+                    }
+                    else if (previous == "let")
+                    {
+                        var symbol = Declare(t, SymbolKind.Variable);
                         int end = i + 1, parentheses = 0;
                         while (end < tokens.Count)
                         {
@@ -150,8 +178,6 @@ namespace LanguageService
                             end++;
                         }
                         initializerEnds[symbol] = end < tokens.Count ? tokens[end].Start : text.Text.Length;
-                        if (current.Declarations.ContainsKey(t.Text)) duplicates.Add(symbol);
-                        else current.Declarations.Add(t.Text, symbol);
                     }
                     else if (next != "(")
                     {
@@ -161,6 +187,25 @@ namespace LanguageService
                     }
                 }
             }
+        }
+
+        public bool WouldCapture(Symbol symbol, string name)
+        {
+            if (Declarations.Any(s => s != symbol && s.ScopeId == symbol.ScopeId && s.Name == name)) return true;
+            bool Inside(Position p)
+            {
+                for (Scope scope = ScopeAt(p); scope != null; scope = scope.Parent)
+                    if (scope.Id == symbol.ScopeId) return true;
+                return false;
+            }
+            int start = text.OffsetOf(symbol.DeclarationRange.Start);
+            foreach (var pair in references)
+                if (pair.Key.Name == name)
+                    foreach (var range in pair.Value)
+                        if (text.OffsetOf(range.Start) >= start && Inside(range.Start)) return true;
+            foreach (var item in undefined)
+                if (item.name == name && text.OffsetOf(item.range.Start) >= start && Inside(item.range.Start)) return true;
+            return false;
         }
 
         private Symbol Resolve(Scope scope, string name, int offset)

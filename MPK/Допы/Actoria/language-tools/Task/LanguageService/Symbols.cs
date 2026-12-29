@@ -3,7 +3,7 @@ using LanguageService;
 
 namespace LanguageService
 {
-    public enum SymbolKind { Variable, Function, Parameter, Block }
+    public enum SymbolKind { Variable, Function, Parameter, Block, Actor }
 
     public enum ScopeKind { Program, Block, CycleBody, IfBranch }
 

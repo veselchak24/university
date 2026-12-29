@@ -3,8 +3,8 @@
 // (see accompanying GPPGcopyright.rtf)
 
 // GPPG version 1.5.3
-// DateTime: 29.12.2026 20:25:05
-// Input file <Task/SimpleYacc.y - 29.12.2026 20:25:04>
+// DateTime: 29.12.2026 20:29:48
+// Input file <Task/SimpleYacc.y - 29.12.2026 20:21:05>
 
 // options: no-lines gplex
 
@@ -40,6 +40,7 @@ public struct ValueType
     public BlockNode blVal;
     public List<ExprNode> elVal;
     public List<StatementNode> slVal;
+    public List<CaseNode> clVal;
 }
 // Abstract base class for GPLEX scanners
 [GeneratedCodeAttribute( "Gardens Point Parser Generator", "1.5.3")]
@@ -63,132 +64,166 @@ public class ScanObj {
 [GeneratedCodeAttribute( "Gardens Point Parser Generator", "1.5.3")]
 public class Parser: ShiftReduceParser<ValueType, LexLocation>
 {
-  // Verbatim content from Task/SimpleYacc.y - 29.12.2026 20:25:04
+  // Verbatim content from Task/SimpleYacc.y - 29.12.2026 20:21:05
     public BlockNode root;
     public Parser(AbstractScanner<ValueType, LexLocation> scanner) : base(scanner) { }
-  // End verbatim content from Task/SimpleYacc.y - 29.12.2026 20:25:04
+  // End verbatim content from Task/SimpleYacc.y - 29.12.2026 20:21:05
 
 #pragma warning disable 649
   private static Dictionary<int, string> aliases;
 #pragma warning restore 649
-  private static Rule[] rules = new Rule[35];
-  private static State[] states = new State[74];
+  private static Rule[] rules = new Rule[46];
+  private static State[] states = new State[97];
   private static string[] nonTerms = new string[] {
-      "program", "expr", "stmt", "stmtList", "argList", "exprList", "$accept", 
-      };
+      "program", "expr", "stmt", "stmtList", "argList", "exprList", "caseList", 
+      "actorDecl", "pattern", "nameList", "$accept", };
 
   static Parser() {
-    states[0] = new State(new int[]{38,6,7,11,8,57,10,61,11,65,22,69,55,41,58,42,57,43,9,50,36,53},new int[]{-1,1,-4,3,-3,10,-2,73});
+    states[0] = new State(new int[]{4,11,38,7,7,25,8,71,10,75,11,79,22,83,55,55,58,56,57,57,9,64,36,67},new int[]{-1,1,-4,3,-8,23,-3,24,-2,87});
     states[1] = new State(new int[]{3,2});
     states[2] = new State(-1);
-    states[3] = new State(new int[]{43,4,3,-2});
-    states[4] = new State(new int[]{38,6,7,11,8,57,10,61,11,65,22,69,55,41,58,42,57,43,9,50,36,53},new int[]{-3,5,-2,73});
-    states[5] = new State(-4);
-    states[6] = new State(new int[]{39,9,38,6,7,11,8,57,10,61,11,65,22,69,55,41,58,42,57,43,9,50,36,53},new int[]{-4,7,-3,10,-2,73});
-    states[7] = new State(new int[]{39,8,43,4});
-    states[8] = new State(-5);
-    states[9] = new State(-6);
-    states[10] = new State(-3);
-    states[11] = new State(new int[]{36,12});
-    states[12] = new State(new int[]{55,41,58,42,57,43,9,50,36,53},new int[]{-2,13});
-    states[13] = new State(new int[]{42,14,29,17,28,19,49,21,50,23,51,25,52,27,53,29,54,31,45,33,46,35,47,37,48,39});
-    states[14] = new State(new int[]{55,41,58,42,57,43,9,50,36,53},new int[]{-2,15});
-    states[15] = new State(new int[]{37,16,29,17,28,19,49,21,50,23,51,25,52,27,53,29,54,31,45,33,46,35,47,37,48,39});
-    states[16] = new State(-7);
-    states[17] = new State(new int[]{55,41,58,42,57,43,9,50,36,53},new int[]{-2,18});
-    states[18] = new State(new int[]{29,-13,28,19,49,21,50,23,51,25,52,27,53,29,54,31,45,33,46,35,47,37,48,39,43,-13,3,-13,39,-13,42,-13,37,-13});
-    states[19] = new State(new int[]{55,41,58,42,57,43,9,50,36,53},new int[]{-2,20});
-    states[20] = new State(new int[]{29,-14,28,-14,49,21,50,23,51,25,52,27,53,29,54,31,45,33,46,35,47,37,48,39,43,-14,3,-14,39,-14,42,-14,37,-14});
-    states[21] = new State(new int[]{55,41,58,42,57,43,9,50,36,53},new int[]{-2,22});
-    states[22] = new State(new int[]{29,-15,28,-15,37,-15,42,-15,39,-15,3,-15,43,-15,45,33,46,35,47,37,48,39});
-    states[23] = new State(new int[]{55,41,58,42,57,43,9,50,36,53},new int[]{-2,24});
-    states[24] = new State(new int[]{29,-16,28,-16,37,-16,42,-16,39,-16,3,-16,43,-16,45,33,46,35,47,37,48,39});
-    states[25] = new State(new int[]{55,41,58,42,57,43,9,50,36,53},new int[]{-2,26});
-    states[26] = new State(new int[]{29,-17,28,-17,37,-17,42,-17,39,-17,3,-17,43,-17,45,33,46,35,47,37,48,39});
-    states[27] = new State(new int[]{55,41,58,42,57,43,9,50,36,53},new int[]{-2,28});
-    states[28] = new State(new int[]{29,-18,28,-18,37,-18,42,-18,39,-18,3,-18,43,-18,45,33,46,35,47,37,48,39});
-    states[29] = new State(new int[]{55,41,58,42,57,43,9,50,36,53},new int[]{-2,30});
-    states[30] = new State(new int[]{29,-19,28,-19,37,-19,42,-19,39,-19,3,-19,43,-19,45,33,46,35,47,37,48,39});
-    states[31] = new State(new int[]{55,41,58,42,57,43,9,50,36,53},new int[]{-2,32});
-    states[32] = new State(new int[]{29,-20,28,-20,37,-20,42,-20,39,-20,3,-20,43,-20,45,33,46,35,47,37,48,39});
-    states[33] = new State(new int[]{55,41,58,42,57,43,9,50,36,53},new int[]{-2,34});
-    states[34] = new State(new int[]{29,-21,28,-21,49,-21,50,-21,51,-21,52,-21,53,-21,54,-21,45,-21,46,-21,47,37,48,39,43,-21,3,-21,39,-21,42,-21,37,-21});
-    states[35] = new State(new int[]{55,41,58,42,57,43,9,50,36,53},new int[]{-2,36});
-    states[36] = new State(new int[]{29,-22,28,-22,49,-22,50,-22,51,-22,52,-22,53,-22,54,-22,45,-22,46,-22,47,37,48,39,43,-22,3,-22,39,-22,42,-22,37,-22});
-    states[37] = new State(new int[]{55,41,58,42,57,43,9,50,36,53},new int[]{-2,38});
-    states[38] = new State(-23);
-    states[39] = new State(new int[]{55,41,58,42,57,43,9,50,36,53},new int[]{-2,40});
-    states[40] = new State(-24);
-    states[41] = new State(-25);
-    states[42] = new State(-26);
-    states[43] = new State(new int[]{36,44,29,-27,28,-27,49,-27,50,-27,51,-27,52,-27,53,-27,54,-27,45,-27,46,-27,47,-27,48,-27,43,-27,3,-27,39,-27,42,-27,37,-27});
-    states[44] = new State(new int[]{55,41,58,42,57,43,9,50,36,53,37,-31},new int[]{-5,45,-6,47,-2,56});
-    states[45] = new State(new int[]{37,46});
-    states[46] = new State(-28);
-    states[47] = new State(new int[]{42,48,37,-32});
-    states[48] = new State(new int[]{55,41,58,42,57,43,9,50,36,53},new int[]{-2,49});
-    states[49] = new State(new int[]{29,17,28,19,49,21,50,23,51,25,52,27,53,29,54,31,45,33,46,35,47,37,48,39,42,-34,37,-34});
-    states[50] = new State(new int[]{36,51});
-    states[51] = new State(new int[]{37,52});
-    states[52] = new State(-29);
-    states[53] = new State(new int[]{55,41,58,42,57,43,9,50,36,53},new int[]{-2,54});
-    states[54] = new State(new int[]{37,55,29,17,28,19,49,21,50,23,51,25,52,27,53,29,54,31,45,33,46,35,47,37,48,39});
-    states[55] = new State(-30);
-    states[56] = new State(new int[]{29,17,28,19,49,21,50,23,51,25,52,27,53,29,54,31,45,33,46,35,47,37,48,39,42,-33,37,-33});
-    states[57] = new State(new int[]{36,58});
-    states[58] = new State(new int[]{55,41,58,42,57,43,9,50,36,53},new int[]{-2,59});
-    states[59] = new State(new int[]{37,60,29,17,28,19,49,21,50,23,51,25,52,27,53,29,54,31,45,33,46,35,47,37,48,39});
-    states[60] = new State(-8);
-    states[61] = new State(new int[]{36,62});
-    states[62] = new State(new int[]{55,41,58,42,57,43,9,50,36,53},new int[]{-2,63});
-    states[63] = new State(new int[]{37,64,29,17,28,19,49,21,50,23,51,25,52,27,53,29,54,31,45,33,46,35,47,37,48,39});
-    states[64] = new State(-9);
-    states[65] = new State(new int[]{36,66});
-    states[66] = new State(new int[]{55,41,58,42,57,43,9,50,36,53},new int[]{-2,67});
-    states[67] = new State(new int[]{37,68,29,17,28,19,49,21,50,23,51,25,52,27,53,29,54,31,45,33,46,35,47,37,48,39});
-    states[68] = new State(-10);
-    states[69] = new State(new int[]{57,70});
-    states[70] = new State(new int[]{33,71});
-    states[71] = new State(new int[]{55,41,58,42,57,43,9,50,36,53},new int[]{-2,72});
-    states[72] = new State(new int[]{29,17,28,19,49,21,50,23,51,25,52,27,53,29,54,31,45,33,46,35,47,37,48,39,43,-11,3,-11,39,-11});
-    states[73] = new State(new int[]{29,17,28,19,49,21,50,23,51,25,52,27,53,29,54,31,45,33,46,35,47,37,48,39,43,-12,3,-12,39,-12});
+    states[3] = new State(new int[]{43,4,4,11,3,-2},new int[]{-8,10});
+    states[4] = new State(new int[]{38,7,7,25,8,71,10,75,11,79,22,83,55,55,58,56,57,57,9,64,36,67,4,11},new int[]{-3,5,-8,6,-2,87});
+    states[5] = new State(-5);
+    states[6] = new State(-6);
+    states[7] = new State(new int[]{39,96,4,11,38,7,7,25,8,71,10,75,11,79,22,83,55,55,58,56,57,57,9,64,36,67},new int[]{-4,8,-8,23,-3,24,-2,87});
+    states[8] = new State(new int[]{39,9,43,4,4,11},new int[]{-8,10});
+    states[9] = new State(-8);
+    states[10] = new State(-7);
+    states[11] = new State(new int[]{57,12});
+    states[12] = new State(new int[]{38,13});
+    states[13] = new State(new int[]{5,14});
+    states[14] = new State(new int[]{38,15});
+    states[15] = new State(-17,new int[]{-7,16});
+    states[16] = new State(new int[]{39,17,6,19});
+    states[17] = new State(new int[]{39,18});
+    states[18] = new State(-16);
+    states[19] = new State(new int[]{57,88},new int[]{-9,20});
+    states[20] = new State(new int[]{31,21});
+    states[21] = new State(new int[]{4,11,38,7,7,25,8,71,10,75,11,79,22,83,55,55,58,56,57,57,9,64,36,67},new int[]{-4,22,-8,23,-3,24,-2,87});
+    states[22] = new State(new int[]{43,4,4,11,39,-18,6,-18},new int[]{-8,10});
+    states[23] = new State(-3);
+    states[24] = new State(-4);
+    states[25] = new State(new int[]{36,26});
+    states[26] = new State(new int[]{55,55,58,56,57,57,9,64,36,67},new int[]{-2,27});
+    states[27] = new State(new int[]{42,28,29,31,28,33,49,35,50,37,51,39,52,41,53,43,54,45,45,47,46,49,47,51,48,53});
+    states[28] = new State(new int[]{55,55,58,56,57,57,9,64,36,67},new int[]{-2,29});
+    states[29] = new State(new int[]{37,30,29,31,28,33,49,35,50,37,51,39,52,41,53,43,54,45,45,47,46,49,47,51,48,53});
+    states[30] = new State(-10);
+    states[31] = new State(new int[]{55,55,58,56,57,57,9,64,36,67},new int[]{-2,32});
+    states[32] = new State(new int[]{29,-24,28,33,49,35,50,37,51,39,52,41,53,43,54,45,45,47,46,49,47,51,48,53,43,-24,4,-24,3,-24,39,-24,6,-24,42,-24,37,-24});
+    states[33] = new State(new int[]{55,55,58,56,57,57,9,64,36,67},new int[]{-2,34});
+    states[34] = new State(new int[]{29,-25,28,-25,49,35,50,37,51,39,52,41,53,43,54,45,45,47,46,49,47,51,48,53,43,-25,4,-25,3,-25,39,-25,6,-25,42,-25,37,-25});
+    states[35] = new State(new int[]{55,55,58,56,57,57,9,64,36,67},new int[]{-2,36});
+    states[36] = new State(new int[]{29,-26,28,-26,42,-26,6,-26,39,-26,3,-26,4,-26,43,-26,45,47,46,49,47,51,48,53,37,-26});
+    states[37] = new State(new int[]{55,55,58,56,57,57,9,64,36,67},new int[]{-2,38});
+    states[38] = new State(new int[]{29,-27,28,-27,42,-27,6,-27,39,-27,3,-27,4,-27,43,-27,45,47,46,49,47,51,48,53,37,-27});
+    states[39] = new State(new int[]{55,55,58,56,57,57,9,64,36,67},new int[]{-2,40});
+    states[40] = new State(new int[]{29,-28,28,-28,42,-28,6,-28,39,-28,3,-28,4,-28,43,-28,45,47,46,49,47,51,48,53,37,-28});
+    states[41] = new State(new int[]{55,55,58,56,57,57,9,64,36,67},new int[]{-2,42});
+    states[42] = new State(new int[]{29,-29,28,-29,42,-29,6,-29,39,-29,3,-29,4,-29,43,-29,45,47,46,49,47,51,48,53,37,-29});
+    states[43] = new State(new int[]{55,55,58,56,57,57,9,64,36,67},new int[]{-2,44});
+    states[44] = new State(new int[]{29,-30,28,-30,42,-30,6,-30,39,-30,3,-30,4,-30,43,-30,45,47,46,49,47,51,48,53,37,-30});
+    states[45] = new State(new int[]{55,55,58,56,57,57,9,64,36,67},new int[]{-2,46});
+    states[46] = new State(new int[]{29,-31,28,-31,42,-31,6,-31,39,-31,3,-31,4,-31,43,-31,45,47,46,49,47,51,48,53,37,-31});
+    states[47] = new State(new int[]{55,55,58,56,57,57,9,64,36,67},new int[]{-2,48});
+    states[48] = new State(new int[]{29,-32,28,-32,49,-32,50,-32,51,-32,52,-32,53,-32,54,-32,45,-32,46,-32,47,51,48,53,43,-32,4,-32,3,-32,39,-32,6,-32,42,-32,37,-32});
+    states[49] = new State(new int[]{55,55,58,56,57,57,9,64,36,67},new int[]{-2,50});
+    states[50] = new State(new int[]{29,-33,28,-33,49,-33,50,-33,51,-33,52,-33,53,-33,54,-33,45,-33,46,-33,47,51,48,53,43,-33,4,-33,3,-33,39,-33,6,-33,42,-33,37,-33});
+    states[51] = new State(new int[]{55,55,58,56,57,57,9,64,36,67},new int[]{-2,52});
+    states[52] = new State(-34);
+    states[53] = new State(new int[]{55,55,58,56,57,57,9,64,36,67},new int[]{-2,54});
+    states[54] = new State(-35);
+    states[55] = new State(-36);
+    states[56] = new State(-37);
+    states[57] = new State(new int[]{36,58,29,-38,28,-38,49,-38,50,-38,51,-38,52,-38,53,-38,54,-38,45,-38,46,-38,47,-38,48,-38,43,-38,4,-38,3,-38,39,-38,6,-38,42,-38,37,-38});
+    states[58] = new State(new int[]{55,55,58,56,57,57,9,64,36,67,37,-42},new int[]{-5,59,-6,61,-2,70});
+    states[59] = new State(new int[]{37,60});
+    states[60] = new State(-39);
+    states[61] = new State(new int[]{42,62,37,-43});
+    states[62] = new State(new int[]{55,55,58,56,57,57,9,64,36,67},new int[]{-2,63});
+    states[63] = new State(new int[]{29,31,28,33,49,35,50,37,51,39,52,41,53,43,54,45,45,47,46,49,47,51,48,53,42,-45,37,-45});
+    states[64] = new State(new int[]{36,65});
+    states[65] = new State(new int[]{37,66});
+    states[66] = new State(-40);
+    states[67] = new State(new int[]{55,55,58,56,57,57,9,64,36,67},new int[]{-2,68});
+    states[68] = new State(new int[]{37,69,29,31,28,33,49,35,50,37,51,39,52,41,53,43,54,45,45,47,46,49,47,51,48,53});
+    states[69] = new State(-41);
+    states[70] = new State(new int[]{29,31,28,33,49,35,50,37,51,39,52,41,53,43,54,45,45,47,46,49,47,51,48,53,42,-44,37,-44});
+    states[71] = new State(new int[]{36,72});
+    states[72] = new State(new int[]{55,55,58,56,57,57,9,64,36,67},new int[]{-2,73});
+    states[73] = new State(new int[]{37,74,29,31,28,33,49,35,50,37,51,39,52,41,53,43,54,45,45,47,46,49,47,51,48,53});
+    states[74] = new State(-11);
+    states[75] = new State(new int[]{36,76});
+    states[76] = new State(new int[]{55,55,58,56,57,57,9,64,36,67},new int[]{-2,77});
+    states[77] = new State(new int[]{37,78,29,31,28,33,49,35,50,37,51,39,52,41,53,43,54,45,45,47,46,49,47,51,48,53});
+    states[78] = new State(-12);
+    states[79] = new State(new int[]{36,80});
+    states[80] = new State(new int[]{55,55,58,56,57,57,9,64,36,67},new int[]{-2,81});
+    states[81] = new State(new int[]{37,82,29,31,28,33,49,35,50,37,51,39,52,41,53,43,54,45,45,47,46,49,47,51,48,53});
+    states[82] = new State(-13);
+    states[83] = new State(new int[]{57,84});
+    states[84] = new State(new int[]{33,85});
+    states[85] = new State(new int[]{55,55,58,56,57,57,9,64,36,67},new int[]{-2,86});
+    states[86] = new State(new int[]{29,31,28,33,49,35,50,37,51,39,52,41,53,43,54,45,45,47,46,49,47,51,48,53,43,-14,4,-14,3,-14,39,-14,6,-14});
+    states[87] = new State(new int[]{29,31,28,33,49,35,50,37,51,39,52,41,53,43,54,45,45,47,46,49,47,51,48,53,43,-15,4,-15,3,-15,39,-15,6,-15});
+    states[88] = new State(new int[]{36,89,31,-19});
+    states[89] = new State(new int[]{37,90,57,95},new int[]{-10,91});
+    states[90] = new State(-20);
+    states[91] = new State(new int[]{37,92,42,93});
+    states[92] = new State(-21);
+    states[93] = new State(new int[]{57,94});
+    states[94] = new State(-23);
+    states[95] = new State(-22);
+    states[96] = new State(-9);
 
     for (int sNo = 0; sNo < states.Length; sNo++) states[sNo].number = sNo;
 
-    rules[1] = new Rule(-7, new int[]{-1,3});
+    rules[1] = new Rule(-11, new int[]{-1,3});
     rules[2] = new Rule(-1, new int[]{-4});
-    rules[3] = new Rule(-4, new int[]{-3});
-    rules[4] = new Rule(-4, new int[]{-4,43,-3});
-    rules[5] = new Rule(-3, new int[]{38,-4,39});
-    rules[6] = new Rule(-3, new int[]{38,39});
-    rules[7] = new Rule(-3, new int[]{7,36,-2,42,-2,37});
-    rules[8] = new Rule(-3, new int[]{8,36,-2,37});
-    rules[9] = new Rule(-3, new int[]{10,36,-2,37});
-    rules[10] = new Rule(-3, new int[]{11,36,-2,37});
-    rules[11] = new Rule(-3, new int[]{22,57,33,-2});
-    rules[12] = new Rule(-3, new int[]{-2});
-    rules[13] = new Rule(-2, new int[]{-2,29,-2});
-    rules[14] = new Rule(-2, new int[]{-2,28,-2});
-    rules[15] = new Rule(-2, new int[]{-2,49,-2});
-    rules[16] = new Rule(-2, new int[]{-2,50,-2});
-    rules[17] = new Rule(-2, new int[]{-2,51,-2});
-    rules[18] = new Rule(-2, new int[]{-2,52,-2});
-    rules[19] = new Rule(-2, new int[]{-2,53,-2});
-    rules[20] = new Rule(-2, new int[]{-2,54,-2});
-    rules[21] = new Rule(-2, new int[]{-2,45,-2});
-    rules[22] = new Rule(-2, new int[]{-2,46,-2});
-    rules[23] = new Rule(-2, new int[]{-2,47,-2});
-    rules[24] = new Rule(-2, new int[]{-2,48,-2});
-    rules[25] = new Rule(-2, new int[]{55});
-    rules[26] = new Rule(-2, new int[]{58});
-    rules[27] = new Rule(-2, new int[]{57});
-    rules[28] = new Rule(-2, new int[]{57,36,-5,37});
-    rules[29] = new Rule(-2, new int[]{9,36,37});
-    rules[30] = new Rule(-2, new int[]{36,-2,37});
-    rules[31] = new Rule(-5, new int[]{});
-    rules[32] = new Rule(-5, new int[]{-6});
-    rules[33] = new Rule(-6, new int[]{-2});
-    rules[34] = new Rule(-6, new int[]{-6,42,-2});
+    rules[3] = new Rule(-4, new int[]{-8});
+    rules[4] = new Rule(-4, new int[]{-3});
+    rules[5] = new Rule(-4, new int[]{-4,43,-3});
+    rules[6] = new Rule(-4, new int[]{-4,43,-8});
+    rules[7] = new Rule(-4, new int[]{-4,-8});
+    rules[8] = new Rule(-3, new int[]{38,-4,39});
+    rules[9] = new Rule(-3, new int[]{38,39});
+    rules[10] = new Rule(-3, new int[]{7,36,-2,42,-2,37});
+    rules[11] = new Rule(-3, new int[]{8,36,-2,37});
+    rules[12] = new Rule(-3, new int[]{10,36,-2,37});
+    rules[13] = new Rule(-3, new int[]{11,36,-2,37});
+    rules[14] = new Rule(-3, new int[]{22,57,33,-2});
+    rules[15] = new Rule(-3, new int[]{-2});
+    rules[16] = new Rule(-8, new int[]{4,57,38,5,38,-7,39,39});
+    rules[17] = new Rule(-7, new int[]{});
+    rules[18] = new Rule(-7, new int[]{-7,6,-9,31,-4});
+    rules[19] = new Rule(-9, new int[]{57});
+    rules[20] = new Rule(-9, new int[]{57,36,37});
+    rules[21] = new Rule(-9, new int[]{57,36,-10,37});
+    rules[22] = new Rule(-10, new int[]{57});
+    rules[23] = new Rule(-10, new int[]{-10,42,57});
+    rules[24] = new Rule(-2, new int[]{-2,29,-2});
+    rules[25] = new Rule(-2, new int[]{-2,28,-2});
+    rules[26] = new Rule(-2, new int[]{-2,49,-2});
+    rules[27] = new Rule(-2, new int[]{-2,50,-2});
+    rules[28] = new Rule(-2, new int[]{-2,51,-2});
+    rules[29] = new Rule(-2, new int[]{-2,52,-2});
+    rules[30] = new Rule(-2, new int[]{-2,53,-2});
+    rules[31] = new Rule(-2, new int[]{-2,54,-2});
+    rules[32] = new Rule(-2, new int[]{-2,45,-2});
+    rules[33] = new Rule(-2, new int[]{-2,46,-2});
+    rules[34] = new Rule(-2, new int[]{-2,47,-2});
+    rules[35] = new Rule(-2, new int[]{-2,48,-2});
+    rules[36] = new Rule(-2, new int[]{55});
+    rules[37] = new Rule(-2, new int[]{58});
+    rules[38] = new Rule(-2, new int[]{57});
+    rules[39] = new Rule(-2, new int[]{57,36,-5,37});
+    rules[40] = new Rule(-2, new int[]{9,36,37});
+    rules[41] = new Rule(-2, new int[]{36,-2,37});
+    rules[42] = new Rule(-5, new int[]{});
+    rules[43] = new Rule(-5, new int[]{-6});
+    rules[44] = new Rule(-6, new int[]{-2});
+    rules[45] = new Rule(-6, new int[]{-6,42,-2});
   }
 
   protected override void Initialize() {
@@ -206,100 +241,133 @@ public class Parser: ShiftReduceParser<ValueType, LexLocation>
       case 2: // program -> stmtList
 { root = new BlockNode(new EmptyNode()); root.StList = ValueStack[ValueStack.Depth-1].slVal; CurrentSemanticValue.blVal = root; }
         break;
-      case 3: // stmtList -> stmt
+      case 3: // stmtList -> actorDecl
 { CurrentSemanticValue.slVal = new List<StatementNode>(); CurrentSemanticValue.slVal.Add(ValueStack[ValueStack.Depth-1].stVal); }
         break;
-      case 4: // stmtList -> stmtList, SEMICOLON, stmt
+      case 4: // stmtList -> stmt
+{ CurrentSemanticValue.slVal = new List<StatementNode>(); CurrentSemanticValue.slVal.Add(ValueStack[ValueStack.Depth-1].stVal); }
+        break;
+      case 5: // stmtList -> stmtList, SEMICOLON, stmt
 { ValueStack[ValueStack.Depth-3].slVal.Add(ValueStack[ValueStack.Depth-1].stVal); CurrentSemanticValue.slVal = ValueStack[ValueStack.Depth-3].slVal; }
         break;
-      case 5: // stmt -> LBRACE, stmtList, RBRACE
+      case 6: // stmtList -> stmtList, SEMICOLON, actorDecl
+{ ValueStack[ValueStack.Depth-3].slVal.Add(ValueStack[ValueStack.Depth-1].stVal); CurrentSemanticValue.slVal = ValueStack[ValueStack.Depth-3].slVal; }
+        break;
+      case 7: // stmtList -> stmtList, actorDecl
+{ ValueStack[ValueStack.Depth-2].slVal.Add(ValueStack[ValueStack.Depth-1].stVal); CurrentSemanticValue.slVal = ValueStack[ValueStack.Depth-2].slVal; }
+        break;
+      case 8: // stmt -> LBRACE, stmtList, RBRACE
 { var b = new BlockNode(new EmptyNode()); b.StList = ValueStack[ValueStack.Depth-2].slVal; CurrentSemanticValue.stVal = b; }
         break;
-      case 6: // stmt -> LBRACE, RBRACE
+      case 9: // stmt -> LBRACE, RBRACE
 { var b = new BlockNode(new EmptyNode()); b.StList.Clear(); CurrentSemanticValue.stVal = b; }
         break;
-      case 7: // stmt -> SEND, LPAREN, expr, COMMA, expr, RPAREN
+      case 10: // stmt -> SEND, LPAREN, expr, COMMA, expr, RPAREN
 { CurrentSemanticValue.stVal = new SendNode(ValueStack[ValueStack.Depth-4].eVal, ValueStack[ValueStack.Depth-2].eVal); }
         break;
-      case 8: // stmt -> SPAWN, LPAREN, expr, RPAREN
+      case 11: // stmt -> SPAWN, LPAREN, expr, RPAREN
 { CurrentSemanticValue.stVal = new SpawnNode(ValueStack[ValueStack.Depth-2].eVal); }
         break;
-      case 9: // stmt -> BECOME, LPAREN, expr, RPAREN
+      case 12: // stmt -> BECOME, LPAREN, expr, RPAREN
 { CurrentSemanticValue.stVal = new BecomeNode(ValueStack[ValueStack.Depth-2].eVal); }
         break;
-      case 10: // stmt -> STOP, LPAREN, expr, RPAREN
+      case 13: // stmt -> STOP, LPAREN, expr, RPAREN
 { CurrentSemanticValue.stVal = new StopNode(ValueStack[ValueStack.Depth-2].eVal); }
         break;
-      case 11: // stmt -> LET, ID, ASSIGN, expr
+      case 14: // stmt -> LET, ID, ASSIGN, expr
 { CurrentSemanticValue.stVal = new LetNode(ValueStack[ValueStack.Depth-3].sVal, ValueStack[ValueStack.Depth-1].eVal); }
         break;
-      case 12: // stmt -> expr
+      case 15: // stmt -> expr
 { CurrentSemanticValue.stVal = new ExprStatementNode(ValueStack[ValueStack.Depth-1].eVal); }
         break;
-      case 13: // expr -> expr, OR, expr
+      case 16: // actorDecl -> ACTOR, ID, LBRACE, RECEIVE, LBRACE, caseList, RBRACE, RBRACE
+{ CurrentSemanticValue.stVal = new ActorNode(ValueStack[ValueStack.Depth-7].sVal, ValueStack[ValueStack.Depth-3].clVal); }
+        break;
+      case 17: // caseList -> /* empty */
+{ CurrentSemanticValue.clVal = new List<CaseNode>(); }
+        break;
+      case 18: // caseList -> caseList, CASE, pattern, ARROW, stmtList
+{ ValueStack[ValueStack.Depth-5].clVal.Add(new CaseNode(ValueStack[ValueStack.Depth-3].sVal, ValueStack[ValueStack.Depth-1].slVal)); CurrentSemanticValue.clVal = ValueStack[ValueStack.Depth-5].clVal; }
+        break;
+      case 19: // pattern -> ID
+{ CurrentSemanticValue.sVal = ValueStack[ValueStack.Depth-1].sVal; }
+        break;
+      case 20: // pattern -> ID, LPAREN, RPAREN
+{ CurrentSemanticValue.sVal = ValueStack[ValueStack.Depth-3].sVal + "()"; }
+        break;
+      case 21: // pattern -> ID, LPAREN, nameList, RPAREN
+{ CurrentSemanticValue.sVal = ValueStack[ValueStack.Depth-4].sVal + "(" + ValueStack[ValueStack.Depth-2].sVal + ")"; }
+        break;
+      case 22: // nameList -> ID
+{ CurrentSemanticValue.sVal = ValueStack[ValueStack.Depth-1].sVal; }
+        break;
+      case 23: // nameList -> nameList, COMMA, ID
+{ CurrentSemanticValue.sVal = ValueStack[ValueStack.Depth-3].sVal + ", " + ValueStack[ValueStack.Depth-1].sVal; }
+        break;
+      case 24: // expr -> expr, OR, expr
 { CurrentSemanticValue.eVal = new BinOpNode(ValueStack[ValueStack.Depth-3].eVal, ValueStack[ValueStack.Depth-1].eVal, "or"); }
         break;
-      case 14: // expr -> expr, AND, expr
+      case 25: // expr -> expr, AND, expr
 { CurrentSemanticValue.eVal = new BinOpNode(ValueStack[ValueStack.Depth-3].eVal, ValueStack[ValueStack.Depth-1].eVal, "and"); }
         break;
-      case 15: // expr -> expr, EQ, expr
+      case 26: // expr -> expr, EQ, expr
 { CurrentSemanticValue.eVal = new BinOpNode(ValueStack[ValueStack.Depth-3].eVal, ValueStack[ValueStack.Depth-1].eVal, "=="); }
         break;
-      case 16: // expr -> expr, NEQ, expr
+      case 27: // expr -> expr, NEQ, expr
 { CurrentSemanticValue.eVal = new BinOpNode(ValueStack[ValueStack.Depth-3].eVal, ValueStack[ValueStack.Depth-1].eVal, "!="); }
         break;
-      case 17: // expr -> expr, LT, expr
+      case 28: // expr -> expr, LT, expr
 { CurrentSemanticValue.eVal = new BinOpNode(ValueStack[ValueStack.Depth-3].eVal, ValueStack[ValueStack.Depth-1].eVal, "<"); }
         break;
-      case 18: // expr -> expr, GT, expr
+      case 29: // expr -> expr, GT, expr
 { CurrentSemanticValue.eVal = new BinOpNode(ValueStack[ValueStack.Depth-3].eVal, ValueStack[ValueStack.Depth-1].eVal, ">"); }
         break;
-      case 19: // expr -> expr, LEQ, expr
+      case 30: // expr -> expr, LEQ, expr
 { CurrentSemanticValue.eVal = new BinOpNode(ValueStack[ValueStack.Depth-3].eVal, ValueStack[ValueStack.Depth-1].eVal, "<="); }
         break;
-      case 20: // expr -> expr, GEQ, expr
+      case 31: // expr -> expr, GEQ, expr
 { CurrentSemanticValue.eVal = new BinOpNode(ValueStack[ValueStack.Depth-3].eVal, ValueStack[ValueStack.Depth-1].eVal, ">="); }
         break;
-      case 21: // expr -> expr, PLUS, expr
+      case 32: // expr -> expr, PLUS, expr
 { CurrentSemanticValue.eVal = new BinOpNode(ValueStack[ValueStack.Depth-3].eVal, ValueStack[ValueStack.Depth-1].eVal, "+"); }
         break;
-      case 22: // expr -> expr, MINUS, expr
+      case 33: // expr -> expr, MINUS, expr
 { CurrentSemanticValue.eVal = new BinOpNode(ValueStack[ValueStack.Depth-3].eVal, ValueStack[ValueStack.Depth-1].eVal, "-"); }
         break;
-      case 23: // expr -> expr, MULT, expr
+      case 34: // expr -> expr, MULT, expr
 { CurrentSemanticValue.eVal = new BinOpNode(ValueStack[ValueStack.Depth-3].eVal, ValueStack[ValueStack.Depth-1].eVal, "*"); }
         break;
-      case 24: // expr -> expr, DIV, expr
+      case 35: // expr -> expr, DIV, expr
 { CurrentSemanticValue.eVal = new BinOpNode(ValueStack[ValueStack.Depth-3].eVal, ValueStack[ValueStack.Depth-1].eVal, "/"); }
         break;
-      case 25: // expr -> INUM
+      case 36: // expr -> INUM
 { CurrentSemanticValue.eVal = new IntNumNode(ValueStack[ValueStack.Depth-1].iVal); }
         break;
-      case 26: // expr -> STRING
+      case 37: // expr -> STRING
 { CurrentSemanticValue.eVal = new StringNode(ValueStack[ValueStack.Depth-1].sVal); }
         break;
-      case 27: // expr -> ID
+      case 38: // expr -> ID
 { CurrentSemanticValue.eVal = new IdNode(ValueStack[ValueStack.Depth-1].sVal); }
         break;
-      case 28: // expr -> ID, LPAREN, argList, RPAREN
+      case 39: // expr -> ID, LPAREN, argList, RPAREN
 { CurrentSemanticValue.eVal = new CallNode(ValueStack[ValueStack.Depth-4].sVal, ValueStack[ValueStack.Depth-2].elVal); }
         break;
-      case 29: // expr -> SELF, LPAREN, RPAREN
+      case 40: // expr -> SELF, LPAREN, RPAREN
 { CurrentSemanticValue.eVal = new SelfNode(); }
         break;
-      case 30: // expr -> LPAREN, expr, RPAREN
+      case 41: // expr -> LPAREN, expr, RPAREN
 { CurrentSemanticValue.eVal = ValueStack[ValueStack.Depth-2].eVal; }
         break;
-      case 31: // argList -> /* empty */
+      case 42: // argList -> /* empty */
 { CurrentSemanticValue.elVal = new List<ExprNode>(); }
         break;
-      case 32: // argList -> exprList
+      case 43: // argList -> exprList
 { CurrentSemanticValue.elVal = ValueStack[ValueStack.Depth-1].elVal; }
         break;
-      case 33: // exprList -> expr
+      case 44: // exprList -> expr
 { CurrentSemanticValue.elVal = new List<ExprNode>(); CurrentSemanticValue.elVal.Add(ValueStack[ValueStack.Depth-1].eVal); }
         break;
-      case 34: // exprList -> exprList, COMMA, expr
+      case 45: // exprList -> exprList, COMMA, expr
 { ValueStack[ValueStack.Depth-3].elVal.Add(ValueStack[ValueStack.Depth-1].eVal); CurrentSemanticValue.elVal = ValueStack[ValueStack.Depth-3].elVal; }
         break;
     }

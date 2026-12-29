@@ -32,6 +32,7 @@ namespace LanguageService
             int declarationStart = start;
             while (declarationStart > 0 && char.IsWhiteSpace(text.Text[declarationStart - 1])) declarationStart--;
             if (declarationStart >= 3 && text.Text.Substring(declarationStart - 3, 3) == "let") declarationStart -= 3;
+            else if (declarationStart >= 5 && text.Text.Substring(declarationStart - 5, 5) == "actor") declarationStart -= 5;
             return new HoverResult(text.Text.Substring(declarationStart, end - declarationStart).Trim(),
                 symbol.DeclarationRange);
         }
@@ -46,9 +47,9 @@ namespace LanguageService
             return includeDeclaration ? all : all.Skip(1).ToArray();
         }
         public CompletionItem[] GetCompletion(Position p) => model.VisibleSymbols(p)
-            .Select(s => new CompletionItem(s.Name, "variable")).ToArray();
+            .Select(s => new CompletionItem(s.Name, s.Kind.ToString().ToLowerInvariant())).ToArray();
         public DocumentSymbol[] GetDocumentSymbols() => model.Declarations
-            .Select(s => new DocumentSymbol(s.Name, "variable", s.DeclarationRange)).ToArray();
+            .Select(s => new DocumentSymbol(s.Name, s.Kind.ToString().ToLowerInvariant(), s.DeclarationRange)).ToArray();
 
         public WorkspaceEdit Rename(Position p, string newName)
         {
@@ -56,6 +57,8 @@ namespace LanguageService
                 return null;
             var symbol = model.SymbolAt(p);
             if (symbol == null) return null;
+            if (symbol.Name == newName) return new WorkspaceEdit();
+            if (model.WouldCapture(symbol, newName)) return null;
             var locations = model.References(symbol);
             foreach (var location in locations)
                 if (model.VisibleSymbols(location.Range.Start).Any(s => s != symbol && s.Name == newName))

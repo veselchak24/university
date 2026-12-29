@@ -20,7 +20,7 @@ namespace LanguageService
             foreach (var symbol in model.Duplicates)
                 result.Add(new Diagnostic(symbol.DeclarationRange, "duplicate-declaration", "Повторное объявление " + symbol.Name, DiagnosticSeverity.Error));
             foreach (var symbol in model.Declarations)
-                if (model.References(symbol).Length == 1)
+                if (symbol.Kind == SymbolKind.Variable && model.References(symbol).Length == 1)
                     {
                     result.Add(new Diagnostic(symbol.DeclarationRange, "unused-variable", "Переменная не используется: " + symbol.Name, DiagnosticSeverity.Warning));
                     result.Add(new Diagnostic(symbol.DeclarationRange, "assign-never-read", "Значение не прочитано: " + symbol.Name, DiagnosticSeverity.Info));
