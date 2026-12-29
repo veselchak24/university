@@ -15,6 +15,7 @@
 %token PLUS MINUS MULT DIV EQ NEQ LT GT LEQ GEQ
 %token INUM RNUM ID STRING
 
+%right ARROW ELSE CATCH
 %left OR
 %left AND
 %nonassoc EQ NEQ LT GT LEQ GEQ
@@ -81,6 +82,7 @@ caseList : /* empty */
          ;
 
 pattern : ID
+        | ID LPAREN RPAREN
         | ID LPAREN patternList RPAREN
         | LBRACKET RBRACKET
         | LBRACKET patternList RBRACKET
@@ -116,11 +118,12 @@ expr : expr OR expr
      | STRING
      | SELF LPAREN RPAREN
      | LPAREN expr RPAREN
-     | IF expr THEN expr ELSE expr
+     | IF expr THEN expr ELSE expr %prec ELSE
      | MATCH expr LBRACE caseList RBRACE
-     | FN LPAREN paramList RPAREN ARROW expr
-     | NOT expr
-     | MINUS expr
+     | FN LPAREN paramList RPAREN ARROW expr %prec ARROW
+     | NOT expr %prec NOT
+     | MINUS expr %prec NOT
+     | TRY expr CATCH expr %prec CATCH
      | ID
      | ID LPAREN argList RPAREN
      | SEND LPAREN argList RPAREN
@@ -140,8 +143,7 @@ param : ID COLON type
       ;
 
 argList : /* empty */
-        | expr
-        | argList COMMA expr
+        | exprList
         ;
 
 exprList : expr

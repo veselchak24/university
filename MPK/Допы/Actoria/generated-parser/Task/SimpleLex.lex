@@ -28,7 +28,7 @@ ID        {Alpha}{AlphaDigit}*
 <COMMENT>"{-"                { commentDepth++; }
 <COMMENT>"-}"                { commentDepth--; if (commentDepth == 0) BEGIN(INITIAL); }
 <COMMENT>.|\n                { }
-<COMMENT><<EOF>>             { }
+<COMMENT><<EOF>>             { throw new LexException("Незакрытый комментарий"); }
 
 {INTNUM}        { LexValueInt = int.Parse(yytext); return (int)Tokens.INUM; }
 
@@ -74,6 +74,7 @@ not             { return (int)Tokens.NOT; }
 
 {ID}            { int res = ScannerHelper.GetIDToken(yytext); return res; }
 
+":="            { return (int)Tokens.ASSIGN; }
 "="             { return (int)Tokens.ASSIGN; }
 "|"             { return (int)Tokens.BAR; }
 "{"             { return (int)Tokens.LBRACE; }
