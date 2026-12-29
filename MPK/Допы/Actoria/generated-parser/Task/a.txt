@@ -1,0 +1,6 @@
+actor Counter {
+  receive {
+    case inc => become(counting)
+    case get(sender) => send(sender, 0)
+  }
+}

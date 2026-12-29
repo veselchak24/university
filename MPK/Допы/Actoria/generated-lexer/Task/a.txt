@@ -1,0 +1,10 @@
+actor Counter {
+  receive {
+    {- nested {- block -} comment -}
+    case inc => become(counting)
+    case get(sender) => send(sender, 0)
+  }
+}
+
+% line comment 5.6 id3
+fn counting 32 2.5 "hello"
