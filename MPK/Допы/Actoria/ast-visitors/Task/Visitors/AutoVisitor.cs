@@ -1,10 +1,12 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using ProgramTree;
 
 namespace SimpleLang.Visitors
 {
     public class AutoVisitor : Visitor
     {
+        public override void VisitActorNode(ActorNode n) { foreach (var c in n.Cases) c.Visit(this); }
+        public override void VisitCaseNode(CaseNode n) { n.Body.Visit(this); }
         public override void VisitIdNode(IdNode id) { }
         public override void VisitIntNumNode(IntNumNode num) { }
         public override void VisitStringNode(StringNode n) { }

@@ -15,6 +15,7 @@
     public BlockNode blVal;
     public List<ExprNode> elVal;
     public List<StatementNode> slVal;
+    public List<CaseNode> clVal;
 }
 
 %using ProgramTree;
@@ -44,6 +45,9 @@
 %type <stVal> stmt
 %type <slVal> stmtList
 %type <elVal> argList exprList
+%type <clVal> caseList
+%type <stVal> actorDecl
+%type <sVal> pattern nameList
 
 %start program
 %%
@@ -51,17 +55,36 @@
 program : stmtList { root = new BlockNode(new EmptyNode()); root.StList = $1; $$ = root; }
         ;
 
-stmtList : stmt { $$ = new List<StatementNode>(); $$.Add($1); }
+stmtList : actorDecl { $$ = new List<StatementNode>(); $$.Add($1); }
+         | stmt { $$ = new List<StatementNode>(); $$.Add($1); }
          | stmtList SEMICOLON stmt { $1.Add($3); $$ = $1; }
+         | stmtList SEMICOLON actorDecl { $1.Add($3); $$ = $1; }
+         | stmtList actorDecl { $1.Add($2); $$ = $1; }
          ;
 
-stmt : SEND LPAREN expr COMMA expr RPAREN { $$ = new SendNode($3, $5); }
+stmt : LBRACE stmtList RBRACE { var b = new BlockNode(new EmptyNode()); b.StList = $2; $$ = b; }
+     | LBRACE RBRACE { var b = new BlockNode(new EmptyNode()); b.StList.Clear(); $$ = b; }
+     | SEND LPAREN expr COMMA expr RPAREN { $$ = new SendNode($3, $5); }
      | SPAWN LPAREN expr RPAREN { $$ = new SpawnNode($3); }
      | BECOME LPAREN expr RPAREN { $$ = new BecomeNode($3); }
      | STOP LPAREN expr RPAREN { $$ = new StopNode($3); }
      | LET ID ASSIGN expr { $$ = new LetNode($2, $4); }
      | expr { $$ = new ExprStatementNode($1); }
      ;
+
+actorDecl : ACTOR ID LBRACE RECEIVE LBRACE caseList RBRACE RBRACE
+            { $$ = new ActorNode($2, $6); }
+          ;
+caseList : /* empty */ { $$ = new List<CaseNode>(); }
+         | caseList CASE pattern ARROW stmtList { $1.Add(new CaseNode($3, $5)); $$ = $1; }
+         ;
+pattern : ID { $$ = $1; }
+        | ID LPAREN RPAREN { $$ = $1 + "()"; }
+        | ID LPAREN nameList RPAREN { $$ = $1 + "(" + $3 + ")"; }
+        ;
+nameList : ID { $$ = $1; }
+         | nameList COMMA ID { $$ = $1 + ", " + $3; }
+         ;
 
 expr : expr OR expr { $$ = new BinOpNode($1, $3, "or"); }
      | expr AND expr { $$ = new BinOpNode($1, $3, "and"); }
@@ -84,8 +107,7 @@ expr : expr OR expr { $$ = new BinOpNode($1, $3, "or"); }
      ;
 
 argList : /* empty */ { $$ = new List<ExprNode>(); }
-        | expr { $$ = new List<ExprNode>(); $$.Add($1); }
-        | argList COMMA expr { $1.Add($3); $$ = $1; }
+        | exprList { $$ = $1; }
         ;
 
 exprList : expr { $$ = new List<ExprNode>(); $$.Add($1); }

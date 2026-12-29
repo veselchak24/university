@@ -4,11 +4,11 @@ namespace SimpleLang.Visitors
 {
     public class ActorCountVisitor : AutoVisitor
     {
-        public int ActorCount { get; private set; } = 0;
-        public override void VisitCallNode(CallNode n)
+        public int ActorCount { get; private set; }
+        public override void VisitActorNode(ActorNode n)
         {
-            if (n.Name == "actor" || n.Name == "spawn") ActorCount++;
-            base.VisitCallNode(n);
+            ActorCount++;
+            base.VisitActorNode(n);
         }
     }
 }

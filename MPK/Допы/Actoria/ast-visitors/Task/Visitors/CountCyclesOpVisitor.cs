@@ -1,16 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using ProgramTree;
 
 namespace SimpleLang.Visitors
 {
     public class CountCyclesOpVisitor : AutoVisitor
     {
-        public int MidCount()
+        private int count;
+        public override void VisitCallNode(CallNode n)
         {
-            throw new NotImplementedException();
+            if (n.Name == "cycle") count++;
+            base.VisitCallNode(n);
         }
+        public int MidCount() => count;
     }
 }

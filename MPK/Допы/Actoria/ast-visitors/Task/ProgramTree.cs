@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using SimpleLang.Visitors;
 
 namespace ProgramTree
@@ -110,5 +110,25 @@ namespace ProgramTree
         public ExprNode Expr { get; set; }
         public ExprStatementNode(ExprNode expr) { Expr = expr; }
         public override void Visit(Visitor v) { v.VisitExprStatementNode(this); }
+    }
+    public class ActorNode : StatementNode
+    {
+        public string Name { get; set; }
+        public List<CaseNode> Cases { get; set; }
+        public ActorNode(string name, List<CaseNode> cases) { Name = name; Cases = cases; }
+        public override void Visit(Visitor v) { v.VisitActorNode(this); }
+    }
+
+    public class CaseNode : StatementNode
+    {
+        public string Pattern { get; set; }
+        public BlockNode Body { get; set; }
+        public CaseNode(string pattern, List<StatementNode> statements)
+        {
+            Pattern = pattern;
+            Body = new BlockNode(new EmptyNode());
+            Body.StList = statements;
+        }
+        public override void Visit(Visitor v) { v.VisitCaseNode(this); }
     }
 }
