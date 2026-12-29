@@ -14,6 +14,7 @@ ID      {Alpha}{AlphaDigit}*
   public int LexValueInt;
   public double LexValueDouble;
   public int commentDepth = 0;
+  public System.Collections.Generic.List<string> CommentIds = new System.Collections.Generic.List<string>();
 %}
 
 %%
@@ -23,9 +24,9 @@ ID      {Alpha}{AlphaDigit}*
 <INITIAL>"{-"            { commentDepth = 1; BEGIN(COMMENT); }
 <COMMENT>"{-"            { commentDepth++; }
 <COMMENT>"-}"            { commentDepth--; if (commentDepth == 0) BEGIN(INITIAL); }
-<COMMENT>{ID}            { }                              // identifiers inside comments
+<COMMENT>{ID}            { CommentIds.Add(yytext); }                              // identifiers inside comments
 <COMMENT>.|\n            { }                              // any other char inside comment
-<COMMENT><<EOF>>         { }                              // unclosed comment - student's problem
+<COMMENT><<EOF>>         { throw new System.IO.InvalidDataException("Незакрытый комментарий"); }                              // unclosed comment - student's problem
 
 {INTNUM}                 {
   LexValueInt = int.Parse(yytext);
@@ -33,7 +34,7 @@ ID      {Alpha}{AlphaDigit}*
 }
 
 {REALNUM}                {
-  LexValueDouble = double.Parse(yytext);
+  LexValueDouble = double.Parse(yytext, System.Globalization.CultureInfo.InvariantCulture);
   return (int)Tok.RNUM;
 }
 
@@ -80,6 +81,7 @@ not          { return (int)Tok.NOT; }
 "<"          { return (int)Tok.LT; }
 ">"          { return (int)Tok.GT; }
 ":="         { return (int)Tok.ASSIGN; }
+"="          { return (int)Tok.ASSIGN; }
 ":"          { return (int)Tok.COLON; }
 "|"          { return (int)Tok.BAR; }
 "("          { return (int)Tok.LPAREN; }
