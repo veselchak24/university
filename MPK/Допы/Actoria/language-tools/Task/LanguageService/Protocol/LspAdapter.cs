@@ -1,242 +1,79 @@
-using System.Collections.Generic;
+using System;
 using Newtonsoft.Json.Linq;
-using LanguageService;
 
 namespace LanguageService.Protocol
 {
     public class LspAdapter
     {
         private readonly ILanguageService svc;
-        private readonly SourceText text;
-
-        public LspAdapter(ILanguageService s, SourceText t)
+        private const string Uri = "file:///document";
+        public LspAdapter(ILanguageService svc, SourceText text) { this.svc = svc; }
+        private static Position Pos(JToken p) => new Position((int)p["line"], (int)p["character"]);
+        private static JObject RangeJson(Range r) => JObject.FromObject(new
         {
-            svc = s;
-            text = t;
+            start = new { line = r.Start.Line, character = r.Start.Character },
+            end = new { line = r.End.Line, character = r.End.Character }
+        });
+        private static JObject LocationJson(Location l) => new JObject { ["uri"] = l.Uri, ["range"] = RangeJson(l.Range) };
+        private static JArray Edits(WorkspaceEdit e)
+        {
+            var a = new JArray();
+            if (e != null) foreach (var edit in e.Edits)
+                a.Add(new JObject { ["range"] = RangeJson(edit.Range), ["newText"] = edit.NewText });
+            return a;
         }
-
-        public JObject Dispatch(string method, JObject p)
+        public JToken Dispatch(string method, JObject p)
         {
             switch (method)
             {
                 case "initialize":
-                    return Capabilities();
-
+                    return new JObject { ["capabilities"] = new JObject {
+                        ["hoverProvider"] = true, ["definitionProvider"] = true, ["referencesProvider"] = true,
+                        ["completionProvider"] = new JObject(), ["documentSymbolProvider"] = true,
+                        ["renameProvider"] = true, ["codeActionProvider"] = true } };
                 case "textDocument/hover":
-                    return WrapHover(p);
+                    var h = svc.GetHover(Pos(p["position"]));
+                    return h == null ? JValue.CreateNull() : new JObject {
+                        ["contents"] = new JObject { ["kind"] = "plaintext", ["value"] = h.Text },
+                        ["range"] = RangeJson(h.Range) };
                 case "textDocument/definition":
-                    return WrapDef(p);
+                    var d = svc.GetDefinition(Pos(p["position"]));
+                    return d == null ? JValue.CreateNull() : LocationJson(d);
                 case "textDocument/references":
-                    return WrapRefs(p);
+                    var refs = new JArray();
+                    foreach (var loc in svc.GetReferences(Pos(p["position"]), (bool?)p["context"]?["includeDeclaration"] ?? false))
+                        refs.Add(LocationJson(loc));
+                    return refs;
                 case "textDocument/completion":
-                    return WrapComp(p);
+                    var items = new JArray();
+                    foreach (var item in svc.GetCompletion(Pos(p["position"])))
+                        items.Add(new JObject { ["label"] = item.Label, ["kind"] = 6 });
+                    return new JObject { ["isIncomplete"] = false, ["items"] = items };
                 case "textDocument/documentSymbol":
-                    return WrapSyms(p);
+                    var symbols = new JArray();
+                    foreach (var s in svc.GetDocumentSymbols())
+                        symbols.Add(new JObject { ["name"] = s.Name, ["kind"] = 13,
+                            ["range"] = RangeJson(s.Range), ["selectionRange"] = RangeJson(s.Range) });
+                    return symbols;
                 case "textDocument/rename":
-                    return WrapRename(p);
+                    var edit = svc.Rename(Pos(p["position"]), (string)p["newName"]);
+                    return edit == null ? JValue.CreateNull() : new JObject { ["changes"] = new JObject { [Uri] = Edits(edit) } };
                 case "textDocument/codeAction":
-                    return WrapActions(p);
+                    var range = p["range"];
+                    var actions = new JArray();
+                    foreach (var action in svc.GetCodeActions(new Range(Pos(range["start"]), Pos(range["end"])), svc.GetDiagnostics()))
+                        actions.Add(new JObject { ["title"] = action.Title, ["kind"] = "quickfix",
+                            ["edit"] = new JObject { ["changes"] = new JObject { [Uri] = Edits(action.Edit) } } });
+                    return actions;
                 case "textDocument/diagnostics":
-                    var arr = new JArray();
-                    var diags = svc.GetDiagnostics();
-                    foreach (var d in diags)
-                        arr.Add(ToLspDiag(d));
-                    return arr[0] as JObject;
-
+                    var diagnostics = new JArray();
+                    foreach (var diag in svc.GetDiagnostics())
+                        diagnostics.Add(new JObject { ["range"] = RangeJson(diag.Range), ["code"] = diag.Code,
+                            ["message"] = diag.Message, ["severity"] = (int)diag.Severity + 1 });
+                    return new JObject { ["kind"] = "full", ["items"] = diagnostics };
                 default:
-                    return BuildError(-32601, "method not found: " + method);
+                    return new JObject { ["error"] = new JObject { ["code"] = -32601, ["message"] = "Method not found" } };
             }
-        }
-
-        private JObject Capabilities()
-        {
-            var caps = new JObject();
-            caps["hoverProvider"] = true;
-            caps["definitionProvider"] = true;
-            caps["referencesProvider"] = true;
-            var comp = new JObject();
-            comp["triggerCharacters"] = new JArray(".", ".");
-            caps["completionProvider"] = comp;
-            caps["documentSymbolProvider"] = true;
-            caps["renameProvider"] = true;
-            caps["codeActionProvider"] = true;
-            var result = new JObject();
-            result["capabilities"] = caps;
-            return result;
-        }
-
-        private JObject BuildError(int code, string msg)
-        {
-            var err = new JObject();
-            err["code"] = (double)code;
-            err["message"] = msg;
-            var result = new JObject();
-            result["error"] = err;
-            return result;
-        }
-
-        private Position ParseDocPos(JObject p, string key)
-        {
-            var pos = (JObject)p[key];
-            return new Position((int)(double)pos["line"], (int)(double)pos["character"]);
-        }
-
-        private JObject MakeRange(Range r)
-        {
-            var result = new JObject();
-            var start = new JObject();
-            start["line"] = (double)r.Start.Line;
-            start["character"] = (double)r.Start.Character;
-            var end = new JObject();
-            end["line"] = (double)r.End.Line;
-            end["character"] = (double)r.End.Character;
-            result["start"] = start;
-            result["end"] = end;
-            return result;
-        }
-
-        private JObject ToLspDiag(Diagnostic d)
-        {
-            var result = new JObject();
-            result["range"] = MakeRange(d.Range);
-            result["message"] = d.Message;
-            double sev = d.Severity == DiagnosticSeverity.Error ? 1.0 :
-                         d.Severity == DiagnosticSeverity.Warning ? 2.0 : 3.0;
-            result["severity"] = sev;
-            result["code"] = d.Code;
-            return result;
-        }
-
-        private JObject WrapHover(JObject p)
-        {
-            var pos = ParseDocPos(p, "position");
-            var h = svc.GetHover(pos);
-            var contents = new JObject();
-            if (h != null)
-            {
-                contents["value"] = h.Text;
-                contents["kind"] = "plaintext";
-            }
-            else
-                contents["value"] = "";
-            var result = new JObject();
-            result["contents"] = contents;
-            return result;
-        }
-
-        private JObject WrapDef(JObject p)
-        {
-            var pos = ParseDocPos(p, "position");
-            var loc = svc.GetDefinition(pos);
-            var result = new JObject();
-            if (loc != null)
-            {
-                result["uri"] = loc.Uri;
-                result["range"] = MakeRange(loc.Range);
-            }
-            else
-            {
-                result["uri"] = "";
-                result["range"] = MakeRange(new Range(new Position(0, 0), new Position(0, 0)));
-            }
-            return result;
-        }
-
-        private JObject WrapRefs(JObject p)
-        {
-            var pos = ParseDocPos(p, "position");
-            var refs = svc.GetReferences(pos, true);
-            var arr = new JArray();
-            foreach (var r in refs)
-            {
-                var item = new JObject();
-                item["uri"] = r.Uri;
-                item["range"] = MakeRange(r.Range);
-                arr.Add(item);
-            }
-            return arr[0] as JObject;
-        }
-
-        private JObject WrapComp(JObject p)
-        {
-            var pos = ParseDocPos(p, "position");
-            var items = svc.GetCompletion(pos);
-            var arr = new JArray();
-            foreach (var ci in items)
-            {
-                var item = new JObject();
-                item["label"] = ci.Label;
-                item["kind"] = ci.Kind;
-                arr.Add(item);
-            }
-            var result = new JObject();
-            result["items"] = arr;
-            return result;
-        }
-
-        private JObject WrapSyms(JObject p)
-        {
-            var syms = svc.GetDocumentSymbols();
-            var arr = new JArray();
-            foreach (var s in syms)
-            {
-                var item = new JObject();
-                item["name"] = s.Name;
-                item["kind"] = s.Kind;
-                item["range"] = MakeRange(s.Range);
-                arr.Add(item);
-            }
-            return arr[0] as JObject;
-        }
-
-        private JObject WrapRename(JObject p)
-        {
-            var pos = ParseDocPos(p, "position");
-            var newName = (string)p["newName"];
-            var we = svc.Rename(pos, newName);
-            var arr = new JArray();
-            if (we != null)
-            {
-                foreach (var e in we.Edits)
-                {
-                    var item = new JObject();
-                    item["range"] = MakeRange(e.Range);
-                    item["newText"] = e.NewText;
-                    arr.Add(item);
-                }
-            }
-            var result = new JObject();
-            result["documentChanges"] = arr;
-            return result;
-        }
-
-        private JObject WrapActions(JObject p)
-        {
-            var range = (JObject)p["range"];
-            var diags = svc.GetDiagnostics();
-            var posStart = ParseDocPos(range, "start");
-            var posEnd = ParseDocPos(range, "end");
-            var r = new Range(posStart, posEnd);
-            var actions = svc.GetCodeActions(r, diags);
-            var arr = new JArray();
-            foreach (var a in actions)
-            {
-                var item = new JObject();
-                item["title"] = a.Title;
-                var edit = new JObject();
-                var editsArr = new JArray();
-                foreach (var e in a.Edit.Edits)
-                {
-                    var ee = new JObject();
-                    ee["range"] = MakeRange(e.Range);
-                    ee["newText"] = e.NewText;
-                    editsArr.Add(ee);
-                }
-                edit["edits"] = editsArr;
-                item["edit"] = edit;
-                arr.Add(item);
-            }
-            return arr[0] as JObject;
         }
     }
 }

@@ -55,7 +55,9 @@ stmtList : stmt { $$ = new List<StatementNode>(); $$.Add($1); }
          | stmtList SEMICOLON stmt { $1.Add($3); $$ = $1; }
          ;
 
-stmt : SEND LPAREN expr COMMA expr RPAREN { $$ = new SendNode($3, $5); }
+stmt : LBRACE stmtList RBRACE { var b = new BlockNode(new EmptyNode()); b.StList = $2; $$ = b; }
+     | LBRACE RBRACE { var b = new BlockNode(new EmptyNode()); b.StList.Clear(); $$ = b; }
+     | SEND LPAREN expr COMMA expr RPAREN { $$ = new SendNode($3, $5); }
      | SPAWN LPAREN expr RPAREN { $$ = new SpawnNode($3); }
      | BECOME LPAREN expr RPAREN { $$ = new BecomeNode($3); }
      | STOP LPAREN expr RPAREN { $$ = new StopNode($3); }
@@ -84,8 +86,7 @@ expr : expr OR expr { $$ = new BinOpNode($1, $3, "or"); }
      ;
 
 argList : /* empty */ { $$ = new List<ExprNode>(); }
-        | expr { $$ = new List<ExprNode>(); $$.Add($1); }
-        | argList COMMA expr { $1.Add($3); $$ = $1; }
+        | exprList { $$ = $1; }
         ;
 
 exprList : expr { $$ = new List<ExprNode>(); $$.Add($1); }

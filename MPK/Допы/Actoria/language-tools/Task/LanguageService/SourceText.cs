@@ -1,89 +1,56 @@
 using System;
+using System.Collections.Generic;
 
 namespace LanguageService
 {
     public class Position
     {
         public int Line, Character;
-        public Position(int line, int character)
-        {
-            Line = line;
-            Character = character;
-        }
+        public Position(int line, int character) { Line = line; Character = character; }
     }
-
     public class Range
     {
         public Position Start, End;
-        public Range(Position start, Position end)
-        {
-            Start = start;
-            End = end;
-        }
+        public Range(Position start, Position end) { Start = start; End = end; }
     }
-
     public class Location
     {
         public string Uri;
         public Range Range;
-        public Location(string uri, Range range)
-        {
-            Uri = uri;
-            Range = range;
-        }
+        public Location(string uri, Range range) { Uri = uri; Range = range; }
     }
-
     public class SourceText
     {
-        private string[] lines;
-        private string text;
-
+        public string Text { get; }
+        private readonly List<int> starts = new List<int> { 0 };
         public SourceText(string text)
         {
-            this.text = text;
-            lines = text.Split('\n');
+            Text = text ?? "";
+            for (int i = 0; i < Text.Length; i++)
+                if (Text[i] == '\n') starts.Add(i + 1);
         }
-
-        public int LineCount
-        {
-            get { return lines.Length; }
-        }
-
+        public int LineCount => starts.Count;
         public string Line(int line)
         {
-            if (line < 0 || line >= lines.Length) return null;
-            var l = lines[line];
-            if (l.Length > 0 && l[l.Length - 1] == '\r')
-                l = l.Substring(0, l.Length - 1);
-            return l;
+            if (line < 0 || line >= starts.Count) return null;
+            int end = line + 1 < starts.Count ? starts[line + 1] - 1 : Text.Length;
+            return Text.Substring(starts[line], end - starts[line]).TrimEnd('\r');
         }
-
         public int OffsetOf(Position p)
         {
-            int offset = 0;
-            for (int i = 0; i < p.Line && i < lines.Length; i++)
-                offset += lines[i].Length;
-            return offset + p.Character;
+            if (p.Line < 0 || p.Line >= starts.Count) throw new ArgumentOutOfRangeException(nameof(p));
+            int length = Line(p.Line).Length;
+            if (p.Character < 0 || p.Character > length) throw new ArgumentOutOfRangeException(nameof(p));
+            return starts[p.Line] + p.Character;
         }
-
         public Position PositionOf(int offset)
         {
-            int line = 0;
-            while (line < lines.Length && offset > lines[line].Length)
-            {
-                offset -= lines[line].Length;
-                line++;
-            }
-            if (line >= lines.Length)
-                return new Position(lines.Length - 1, lines[lines.Length - 1].Length);
-            return new Position(line, offset);
+            if (offset < 0 || offset > Text.Length) throw new ArgumentOutOfRangeException(nameof(offset));
+            int index = starts.BinarySearch(offset);
+            if (index < 0) index = ~index - 1;
+            return new Position(index, Math.Min(offset - starts[index], Line(index).Length));
         }
-
-        public string Slice(Range r)
-        {
-            var start = OffsetOf(r.Start);
-            var end = OffsetOf(r.End);
-            return text.Substring(start, end - start);
-        }
+        public Range Span(int start, int end) => new Range(PositionOf(start), PositionOf(end));
+        public string Slice(Range r) => Text.Substring(OffsetOf(r.Start), OffsetOf(r.End) - OffsetOf(r.Start));
     }
 }

@@ -1,123 +1,79 @@
-using System.Collections.Generic;
+using System;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using LanguageService;
 
 namespace LanguageService.Protocol
 {
     public class McpAdapter
     {
         private readonly ILanguageService svc;
-        private readonly SourceText text;
-
-        public McpAdapter(ILanguageService s, SourceText t)
-        {
-            svc = s;
-            text = t;
-        }
+        public McpAdapter(ILanguageService svc, SourceText text) { this.svc = svc; }
 
         public JObject Handle(JObject request)
         {
-            var method = (string)request["method"];
-            if (method == "initialize") return Handshake();
-            if (method == "tools/list") return ListTools();
-            if (method == "tools/call") return CallTool((JObject)request["params"]);
-            return BuildError(-32601, "method not found");
+            JObject result;
+            try
+            {
+                var method = (string)request["method"];
+                switch (method)
+                {
+                    case "initialize":
+                        result = new JObject { ["result"] = new JObject {
+                            ["protocolVersion"] = "2025-03-26", ["capabilities"] = new JObject { ["tools"] = new JObject() },
+                            ["serverInfo"] = new JObject { ["name"] = "Actoria", ["version"] = "1.0" } } };
+                        break;
+                    case "tools/list": result = ListTools(); break;
+                    case "tools/call": result = CallTool((JObject)request["params"]); break;
+                    default: result = Error(-32601, "Method not found"); break;
+                }
+            }
+            catch (Exception e) when (e is ArgumentException || e is NullReferenceException || e is InvalidCastException)
+            {
+                result = Error(-32602, "Invalid parameters");
+            }
+            result["jsonrpc"] = "2.0";
+            if (request["id"] != null) result["id"] = request["id"].DeepClone();
+            return result;
         }
+        private static JObject Error(int code, string message) =>
+            new JObject { ["error"] = new JObject { ["code"] = code, ["message"] = message } };
 
-        private JObject Handshake()
-        {
-            var caps = new JObject();
-            caps["tools"] = new JObject();
-            var result = new JObject();
-            result["protocolVersion"] = "2025-03-26";
-            result["capabilities"] = caps;
-            var outer = new JObject();
-            outer["jsonrpc"] = "2.0";
-            outer["result"] = result;
-            return outer;
-        }
-
-        private JObject ListTools()
+        private static JObject ListTools()
         {
             var tools = new JArray();
-            var t1 = new JObject(); t1["name"] = "get_diagnostics"; t1["description"] = "Get all diagnostics for the program"; tools.Add(t1);
-            var t2 = new JObject(); t2["name"] = "hover"; t2["description"] = "Get hover information at a position"; tools.Add(t2);
-            var t3 = new JObject(); t3["name"] = "definition"; t3["description"] = "Go to definition at a position"; tools.Add(t3);
-            var t4 = new JObject(); t4["name"] = "references"; t4["description"] = "Get all references at a position"; tools.Add(t4);
-            var t5 = new JObject(); t5["name"] = "rename_symbol"; t5["description"] = "Rename a symbol at a position"; tools.Add(t5);
-            var result = new JObject();
-            result["tools"] = tools;
-            var outer = new JObject();
-            outer["result"] = result;
-            return outer;
+            foreach (string name in new[] { "get_diagnostics", "hover", "definition", "references", "rename_symbol" })
+            {
+                var properties = new JObject();
+                if (name != "get_diagnostics") properties["position"] = new JObject { ["type"] = "object",
+                    ["properties"] = new JObject { ["line"] = new JObject { ["type"] = "integer" },
+                        ["character"] = new JObject { ["type"] = "integer" } },
+                    ["required"] = new JArray("line", "character") };
+                if (name == "rename_symbol") properties["newName"] = new JObject { ["type"] = "string" };
+                var required = new JArray();
+                if (name != "get_diagnostics") required.Add("position");
+                if (name == "rename_symbol") required.Add("newName");
+                tools.Add(new JObject { ["name"] = name, ["description"] = name.Replace('_', ' '),
+                    ["inputSchema"] = new JObject { ["type"] = "object", ["properties"] = properties, ["required"] = required } });
+            }
+            return new JObject { ["result"] = new JObject { ["tools"] = tools } };
         }
-
+        private static Position Pos(JToken p) => new Position((int)p["line"], (int)p["character"]);
         private JObject CallTool(JObject p)
         {
-            var name = (string)p["name"];
-            var args = (JObject)(p["arguments"] ?? new JObject());
+            string name = (string)p["name"];
+            var args = (JObject)p["arguments"] ?? new JObject();
+            object value;
             switch (name)
             {
-                case "get_diagnostics":
-                    return MakeContent(svc.GetDiagnostics());
-                case "hover":
-                    return MakeContent(svc.GetHover(ParseMcpPos(args, "position")));
-                case "definition":
-                    return MakeContent(svc.GetDefinition(ParseMcpPos(args, "position")));
-                case "references":
-                    return MakeContent(svc.GetReferences(ParseMcpPos(args, "position"), true));
-                case "rename_symbol":
-                    return MakeContent(svc.Rename(ParseMcpPos(args, "position"), (string)args["newName"]));
-                default:
-                    return BuildError(-32602, "unknown tool");
+                case "get_diagnostics": value = svc.GetDiagnostics(); break;
+                case "hover": value = svc.GetHover(Pos(args["position"])); break;
+                case "definition": value = svc.GetDefinition(Pos(args["position"])); break;
+                case "references": value = svc.GetReferences(Pos(args["position"]), true); break;
+                case "rename_symbol": value = svc.Rename(Pos(args["position"]), (string)args["newName"]); break;
+                default: return Error(-32602, "Unknown tool");
             }
-        }
-
-        private Position ParseMcpPos(JObject args, string key)
-        {
-            var pos = (JObject)args[key];
-            return new Position((int)(double)pos["line"], (int)(double)pos["character"]);
-        }
-
-        private JObject MakeContent(object result)
-        {
-            var textItem = new JObject();
-            textItem["type"] = "text";
-            string jsonText;
-            if (result is Diagnostic[])
-            {
-                var arr = new JArray();
-                var diags = result as Diagnostic[];
-                foreach (var d in diags)
-                {
-                    var jo = new JObject();
-                    jo["code"] = d.Code;
-                    jo["message"] = d.Message;
-                    arr.Add(jo);
-                }
-                jsonText = arr.ToString();
-            }
-            else
-                jsonText = result.ToString();
-            textItem["text"] = jsonText;
-            var content = new JArray();
-            content.Add(textItem);
-            var resultObj = new JObject();
-            resultObj["content"] = content;
-            var outer = new JObject();
-            outer["result"] = resultObj;
-            return outer;
-        }
-
-        private JObject BuildError(int code, string msg)
-        {
-            var err = new JObject();
-            err["code"] = (double)code;
-            err["message"] = msg;
-            var outer = new JObject();
-            outer["error"] = err;
-            return outer;
+            return new JObject { ["result"] = new JObject { ["content"] = new JArray(
+                new JObject { ["type"] = "text", ["text"] = JsonConvert.SerializeObject(value) }) } };
         }
     }
 }

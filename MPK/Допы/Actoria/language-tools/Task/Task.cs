@@ -1,49 +1,26 @@
+using SimpleParser;
 using System;
 using System.IO;
-using System.Collections.Generic;
-using SimpleScanner;
-using SimpleParser;
-using Newtonsoft.Json;
+using Task;
 
 namespace SimpleCompiler
 {
     public class SimpleCompilerMain
     {
-        public static void Main()
+        public static int Main(string[] args)
         {
-            string FileName = @"..\..\..\a.txt";
             try
             {
-                string Text = File.ReadAllText(FileName);
-                Scanner scanner = new Scanner();
-                scanner.SetSource(Text, 0);
-                Parser parser = new Parser(scanner);
-                var b = parser.Parse();
-                if (b)
-                {
-                    JsonSerializerSettings jsonSettings = new JsonSerializerSettings();
-                    jsonSettings.Formatting = Newtonsoft.Json.Formatting.Indented;
-                    jsonSettings.TypeNameHandling = TypeNameHandling.All;
-                    string output = JsonConvert.SerializeObject(parser.root, jsonSettings);
-                    File.WriteAllText(@"..\..\..\a.json", output);
-                    Console.WriteLine("AST saved to a.json");
-                }
-                else
-                    Console.WriteLine("Parsing failed");
+                string source = File.ReadAllText(args.Length > 0 ? args[0] : "a.txt");
+                Tool tool = args.Length > 1 && args[1] == "--format" ? new PrettyPrintTool() : new AnalyzeTool();
+                Console.WriteLine(tool.Process(source));
+                return 0;
             }
-            catch (FileNotFoundException)
+            catch (Exception e) when (e is IOException || e is LexException || e is SyntaxException)
             {
-                Console.WriteLine("File {0} not found", FileName);
+                Console.Error.WriteLine(e.Message);
+                return 1;
             }
-            catch (LexException e)
-            {
-                Console.WriteLine("Lexical error: " + e.Message);
-            }
-            catch (SyntaxException e)
-            {
-                Console.WriteLine("Syntax error: " + e.Message);
-            }
-            Console.ReadLine();
         }
     }
 }
